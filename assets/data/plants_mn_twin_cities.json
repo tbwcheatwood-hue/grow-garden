@@ -1,38 +1,1583 @@
-[
-  {
-    "scientific_name": "Asclepias tuberosa",
-    "common_name": "Butterfly Weed",
-    "family": "Apocynaceae",
-    "sun": "full",
-    "water": "low",
-    "soil": "well_drained",
-    "bloom_start": "2027-05-20",
-    "bloom_end": "2027-08-10",
-    "height_cm": 65,
-    "notes": "Native perennial for pollinator border."
-  },
-  {
-    "scientific_name": "Echinacea purpurea",
-    "common_name": "Purple Coneflower",
-    "family": "Asteraceae",
-    "sun": "full",
-    "water": "moderate",
-    "soil": "loam",
-    "bloom_start": "2027-06-15",
-    "bloom_end": "2027-09-10",
-    "height_cm": 95,
-    "notes": "Long bloom window, strong pollinator draw."
-  },
-  {
-    "scientific_name": "Monarda fistulosa",
-    "common_name": "Wild Bergamot",
-    "family": "Lamiaceae",
-    "sun": "full_partial",
-    "water": "moderate",
-    "soil": "loam",
-    "bloom_start": "2027-07-01",
-    "bloom_end": "2027-08-20",
-    "height_cm": 80,
-    "notes": "Mint family, may spread in open beds."
-  }
-]
+{
+  "pack_id": "mn_twin_cities_v1",
+  "region_id": "mn_twin_cities",
+  "version": 1,
+  "generated_at": "2026-12-21",
+  "license": "Curated summaries with links to public sources. No third-party prose is copied.",
+  "sources": [
+    {
+      "id": "src_umn_tomato",
+      "authority": "University of Minnesota Extension",
+      "title": "Growing tomatoes in home gardens",
+      "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-tomatoes",
+      "kind": "growing_guide",
+      "coverage": "Minnesota",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "src_umn_peppers",
+      "authority": "University of Minnesota Extension",
+      "title": "Growing peppers",
+      "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-peppers",
+      "kind": "growing_guide",
+      "coverage": "Minnesota",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "src_umn_beans",
+      "authority": "University of Minnesota Extension",
+      "title": "Growing beans in home gardens",
+      "url": "https://extension.umn.edu/vegetables/growing-beans",
+      "kind": "growing_guide",
+      "coverage": "Minnesota",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "src_umn_herbs",
+      "authority": "University of Minnesota Extension",
+      "title": "Growing herbs in home gardens",
+      "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-herbs",
+      "kind": "growing_guide",
+      "coverage": "Minnesota",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "src_umn_midsummer",
+      "authority": "University of Minnesota Extension",
+      "title": "Planting vegetables in midsummer for fall harvest",
+      "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-vegetables-in-midsummer-for-fall-harvest",
+      "kind": "growing_guide",
+      "coverage": "Minnesota",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "src_umn_prairie",
+      "authority": "University of Minnesota Extension",
+      "title": "Planting and maintaining a prairie garden",
+      "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-and-maintaining-a-prairie-garden",
+      "kind": "growing_guide",
+      "coverage": "Minnesota",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "src_mndnr_pollinator",
+      "authority": "Minnesota DNR / Interagency Pollinator Protection Team",
+      "title": "Pollinator-friendly planting guide",
+      "url": "http://www.eqb.state.mn.us/programs/pollinators/pollinator-friendly-planting-guide",
+      "kind": "growing_guide",
+      "coverage": "Minnesota",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "src_noaa_ncei",
+      "authority": "NOAA NCEI",
+      "title": "U.S. Climate Normals 1991–2020",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals",
+      "kind": "historical_estimate",
+      "coverage": "U.S. land-based stations",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "src_nws",
+      "authority": "NOAA National Weather Service",
+      "title": "Weather API documentation",
+      "url": "https://www.weather.gov/documentation/services-web-api",
+      "kind": "reference",
+      "coverage": "NWS products and endpoints",
+      "accessed": "2026-12-21"
+    }
+  ],
+  "plants": [
+    {
+      "id": "plant_tomato_early_girl",
+      "common_name": "Tomato",
+      "cultivar": "Early Girl",
+      "scientific_name": "Solanum lycopersicum",
+      "category": "vegetable",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Warm-season; transplants after last frost and warmed soil."
+      },
+      "mature_size": {
+        "height_in": { "min": 48, "max": 72 },
+        "spread_in": { "min": 24, "max": 36 },
+        "basis": "supported indeterminate plant",
+        "unknown": false
+      },
+      "spacing_in": { "min": 24, "max": 36, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 50, "days_max": 65, "basis": "from_transplant", "note": "per UMN Extension", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_transplant+50", "end": "from_transplant+65", "basis": "days from transplant to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_tomato_early_girl_start",
+          "kind": "start_indoors",
+          "anchor": "calendar",
+          "start_md": "04-01",
+          "end_md": "04-15",
+          "timing_basis": "5–6 weeks before the recommended transplant window; mid-April for Minnesota per UMN Extension",
+          "method": "Start in flats under lights; keep soil warm.",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_tomato"],
+          "confidence": "medium",
+          "limitations": "Does not account for indoor light quality or a colder-than-normal spring."
+        },
+        {
+          "id": "rule_tomato_early_girl_transplant",
+          "kind": "transplant",
+          "anchor": "last_spring_freeze",
+          "start_offset_days": 28,
+          "end_offset_days": 42,
+          "timing_basis": "after last spring freeze and warmed soil (transplant kind)",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_tomato"],
+          "confidence": "medium",
+          "limitations": "Anchored to the 32°F last-spring-freeze day; a manual baseline overrides this for the project."
+        },
+        {
+          "id": "rule_tomato_early_girl_hardening",
+          "kind": "harden_off",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_tomato_early_girl_transplant",
+          "start_offset_days": -10,
+          "end_offset_days": -3,
+          "timing_basis": "relative to the chosen transplant date",
+          "method": "Gradually increase outdoor exposure over 7–10 days.",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_tomato"],
+          "confidence": "medium",
+          "limitations": "Only meaningful once a chosen transplant date exists."
+        },
+        {
+          "id": "rule_tomato_early_girl_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_tomato_early_girl_transplant",
+          "start_offset_days": 50,
+          "end_offset_days": 65,
+          "timing_basis": "from transplant to first harvest per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_tomato"],
+          "confidence": "medium",
+          "limitations": "From transplant, never from sow. First harvest may vary with weather."
+        }
+      ],
+      "sources": ["src_umn_tomato"],
+      "notes": "Indeterminate. A frost-free transplant window is required."
+    },
+    {
+      "id": "plant_pepper_california_wonder",
+      "common_name": "Pepper",
+      "cultivar": "California Wonder",
+      "scientific_name": "Capsicum annuum",
+      "category": "vegetable",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Warm-season; transplant after nighttime lows stay above 50°F."
+      },
+      "mature_size": {
+        "height_in": { "min": 18, "max": 24 },
+        "spread_in": { "min": 16, "max": 20 },
+        "basis": "compact bush habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 16, "max": 20, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 50, "days_max": 70, "basis": "from_transplant", "note": "per UMN Extension (50–70 days from transplant)", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_transplant+50", "end": "from_transplant+70", "basis": "days from transplant to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_pepper_california_wonder_start",
+          "kind": "start_indoors",
+          "anchor": "calendar",
+          "start_md": "03-20",
+          "end_md": "04-05",
+          "timing_basis": "about 8 weeks before transplant per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_peppers"],
+          "confidence": "medium",
+          "limitations": "Indoor light and soil warmth affect timing."
+        },
+        {
+          "id": "rule_pepper_california_wonder_transplant",
+          "kind": "transplant",
+          "anchor": "last_spring_freeze",
+          "start_offset_days": 36,
+          "end_offset_days": 46,
+          "timing_basis": "after nighttime lows above 50°F (transplant kind)",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_peppers"],
+          "confidence": "medium",
+          "limitations": "Anchored to the 32°F last-spring-freeze day; a manual baseline overrides this."
+        },
+        {
+          "id": "rule_pepper_california_wonder_hardening",
+          "kind": "harden_off",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_pepper_california_wonder_transplant",
+          "start_offset_days": -10,
+          "end_offset_days": -3,
+          "timing_basis": "relative to the chosen transplant date",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_peppers"],
+          "confidence": "medium",
+          "limitations": "Only meaningful once a chosen transplant date exists."
+        },
+        {
+          "id": "rule_pepper_california_wonder_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_pepper_california_wonder_transplant",
+          "start_offset_days": 50,
+          "end_offset_days": 70,
+          "timing_basis": "from transplant to first harvest per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_peppers"],
+          "confidence": "medium",
+          "limitations": "From transplant, never from sow."
+        }
+      ],
+      "sources": ["src_umn_peppers"],
+      "notes": "Sweet bell. Wait for warm nights."
+    },
+    {
+      "id": "plant_bean_provider",
+      "common_name": "Bean",
+      "cultivar": "Provider",
+      "scientific_name": "Phaseolus vulgaris",
+      "category": "vegetable",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Warm-season; sow after soil has warmed. Seed in cold soil may rot."
+      },
+      "mature_size": {
+        "height_in": { "min": 12, "max": 18 },
+        "spread_in": { "min": 8, "max": 12 },
+        "basis": "bush habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 2, "max": 4, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 45, "days_max": 55, "basis": "from_sow", "note": "45–65 days to maturity per UMN Extension", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_sow+45", "end": "from_sow+55", "basis": "days from sow to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_bean_provider_sow",
+          "kind": "direct_sow",
+          "anchor": "last_spring_freeze",
+          "start_offset_days": 32,
+          "end_offset_days": 46,
+          "timing_basis": "after last spring freeze and warm soil (>55°F at 2 in)",
+          "method": "",
+          "depth_in": 1,
+          "spacing_in": null,
+          "source_ids": ["src_umn_beans", "src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Anchored to the 32°F last-spring-freeze day; a manual baseline overrides this."
+        },
+        {
+          "id": "rule_bean_provider_hardening",
+          "kind": "harden_off",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_bean_provider_sow",
+          "start_offset_days": -2,
+          "end_offset_days": 0,
+          "timing_basis": "minimal hardening for direct-sown beans; relative to the chosen sow date",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_beans"],
+          "confidence": "low",
+          "limitations": "Beans are not hardened off; this rule keeps the field consistent but is weak."
+        },
+        {
+          "id": "rule_bean_provider_succession_sow",
+          "kind": "succession_sow",
+          "anchor": "calendar",
+          "start_md": "05-29",
+          "end_md": "07-13",
+          "timing_basis": "successions every 14 days starting from the first suggested sow date",
+          "method": "Sow a small row about every 14 days for continuous pickings.",
+          "depth_in": 1,
+          "spacing_in": null,
+          "source_ids": ["src_umn_beans", "src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Count rounds from the first suggested sow date; a manual baseline shifts all rounds."
+        },
+        {
+          "id": "rule_bean_provider_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_bean_provider_sow",
+          "start_offset_days": 45,
+          "end_offset_days": 55,
+          "timing_basis": "from sow to first harvest per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_beans", "src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "From sow, not transplant."
+        }
+      ],
+      "sources": ["src_umn_beans", "src_umn_midsummer"],
+      "notes": "Bush bean. Succession sowings keep the bed productive."
+    },
+    {
+      "id": "plant_kale_winterbor",
+      "common_name": "Kale",
+      "cultivar": "Winterbor",
+      "scientific_name": "Brassica oleracea var. acephala",
+      "category": "vegetable",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Cool-season; survives light frost and is among the hardiest vegetables (to about 20°F)."
+      },
+      "mature_size": {
+        "height_in": { "min": 18, "max": 24 },
+        "spread_in": { "min": 16, "max": 20 },
+        "basis": "tight rosette habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 12, "max": 18, "basis": "center to center" },
+      "light": ["full_sun", "part_shade"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 40, "days_max": 65, "basis": "from_sow", "note": "40–65 days per UMN Extension", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_sow+40", "end": "from_sow+65", "basis": "days from sow to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_kale_winterbor_sow_spring",
+          "kind": "direct_sow",
+          "anchor": "calendar",
+          "start_md": "04-20",
+          "end_md": "05-15",
+          "timing_basis": "cool-season crop for Minnesota, late April–mid May per UMN Extension",
+          "method": "",
+          "depth_in": 0.5,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "May bolt in hot weather."
+        },
+        {
+          "id": "rule_kale_winterbor_sow_fall",
+          "kind": "direct_sow",
+          "anchor": "calendar",
+          "start_md": "07-01",
+          "end_md": "07-20",
+          "timing_basis": "late-summer sowing for fall harvest",
+          "method": "",
+          "depth_in": 0.5,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Bolts less in cool fall weather."
+        },
+        {
+          "id": "rule_kale_winterbor_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_kale_winterbor_sow_spring",
+          "start_offset_days": 40,
+          "end_offset_days": 65,
+          "timing_basis": "from sow to first harvest per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "From sow, not transplant."
+        }
+      ],
+      "sources": ["src_umn_midsummer"],
+      "notes": "Cool-season. Harvest outer leaves as needed."
+    },
+    {
+      "id": "plant_lettuce_buttercrunch",
+      "common_name": "Lettuce",
+      "cultivar": "Buttercrunch",
+      "scientific_name": "Lactuca sativa",
+      "category": "vegetable",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Cool-season; bolts in summer heat."
+      },
+      "mature_size": {
+        "height_in": { "min": 8, "max": 12 },
+        "spread_in": { "min": 8, "max": 12 },
+        "basis": "head/butterhead habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 8, "max": 12, "basis": "center to center" },
+      "light": ["full_sun", "part_shade"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 45, "days_max": 60, "basis": "from_sow", "note": "45–60 days from sow per UMN Extension", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_sow+45", "end": "from_sow+60", "basis": "days from sow to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_lettuce_buttercrunch_sow_spring",
+          "kind": "direct_sow",
+          "anchor": "calendar",
+          "start_md": "04-25",
+          "end_md": "05-15",
+          "timing_basis": "cool-season, late April–mid May for Minnesota",
+          "method": "",
+          "depth_in": 0.25,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Bolts in heat."
+        },
+        {
+          "id": "rule_lettuce_buttercrunch_succession_sow",
+          "kind": "succession_sow",
+          "anchor": "calendar",
+          "start_md": "05-19",
+          "end_md": "07-27",
+          "timing_basis": "successions every 14 days starting from the first suggested sow date",
+          "method": "",
+          "depth_in": 0.25,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Heat reduces spring successions."
+        },
+        {
+          "id": "rule_lettuce_buttercrunch_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_lettuce_buttercrunch_sow_spring",
+          "start_offset_days": 45,
+          "end_offset_days": 60,
+          "timing_basis": "from sow to first harvest per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "From sow, not transplant."
+        }
+      ],
+      "sources": ["src_umn_midsummer"],
+      "notes": "Cool-season. Succession sowings keep the bed producing."
+    },
+    {
+      "id": "plant_spinach_bloomsdale",
+      "common_name": "Spinach",
+      "cultivar": "Bloomsdale",
+      "scientific_name": "Spinacia oleracea",
+      "category": "vegetable",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Cool-season; survives light frost."
+      },
+      "mature_size": {
+        "height_in": { "min": 6, "max": 10 },
+        "spread_in": { "min": 8, "max": 12 },
+        "basis": "savoy leaf habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 4, "max": 8, "basis": "center to center" },
+      "light": ["full_sun", "part_shade"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 35, "days_max": 45, "basis": "from_sow", "note": "35–45 days from sow per UMN Extension", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_sow+35", "end": "from_sow+45", "basis": "days from sow to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_spinach_bloomsdale_sow_spring",
+          "kind": "direct_sow",
+          "anchor": "calendar",
+          "start_md": "04-15",
+          "end_md": "05-10",
+          "timing_basis": "cool-season, mid-April–mid May for Minnesota",
+          "method": "",
+          "depth_in": 0.5,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Bolts in heat."
+        },
+        {
+          "id": "rule_spinach_bloomsdale_sow_fall",
+          "kind": "direct_sow",
+          "anchor": "calendar",
+          "start_md": "08-01",
+          "end_md": "08-20",
+          "timing_basis": "late-summer sowing for fall harvest",
+          "method": "",
+          "depth_in": 0.5,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Bolts less in cool fall weather."
+        },
+        {
+          "id": "rule_spinach_bloomsdale_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_spinach_bloomsdale_sow_spring",
+          "start_offset_days": 35,
+          "end_offset_days": 45,
+          "timing_basis": "from sow to first harvest per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "From sow, not transplant."
+        }
+      ],
+      "sources": ["src_umn_midsummer"],
+      "notes": "Cool-season. Harvest leaves as needed."
+    },
+    {
+      "id": "plant_radish_cherry_belle",
+      "common_name": "Radish",
+      "cultivar": "Cherry Belle",
+      "scientific_name": "Raphanus sativus",
+      "category": "vegetable",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Fast crop; succession sowings keep a steady supply."
+      },
+      "mature_size": {
+        "height_in": { "min": 4, "max": 6 },
+        "spread_in": { "min": 2, "max": 4 },
+        "basis": "small root habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 1, "max": 3, "basis": "center to center" },
+      "light": ["full_sun", "part_shade"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 25, "days_max": 32, "basis": "from_sow", "note": "25–32 days from sow per UMN Extension", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_sow+25", "end": "from_sow+32", "basis": "days from sow to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_radish_cherry_belle_sow",
+          "kind": "direct_sow",
+          "anchor": "calendar",
+          "start_md": "04-20",
+          "end_md": "05-15",
+          "timing_basis": "cool-season, late April–mid May for Minnesota",
+          "method": "",
+          "depth_in": 0.25,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Bolts in heat."
+        },
+        {
+          "id": "rule_radish_cherry_belle_succession_sow",
+          "kind": "succession_sow",
+          "anchor": "calendar",
+          "start_md": "05-19",
+          "end_md": "07-20",
+          "timing_basis": "successions every 14 days starting from the first suggested sow date",
+          "method": "",
+          "depth_in": 0.25,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Heat reduces spring successions."
+        },
+        {
+          "id": "rule_radish_cherry_belle_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_radish_cherry_belle_sow",
+          "start_offset_days": 25,
+          "end_offset_days": 32,
+          "timing_basis": "from sow to first harvest per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "From sow, not transplant."
+        }
+      ],
+      "sources": ["src_umn_midsummer"],
+      "notes": "Fast. Succession sowings keep it going."
+    },
+    {
+      "id": "plant_carrot_danvers",
+      "common_name": "Carrot",
+      "cultivar": "Danvers 126",
+      "scientific_name": "Daucus carota",
+      "category": "vegetable",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Root crop; long, loose soil helps."
+      },
+      "mature_size": {
+        "height_in": { "min": 6, "max": 8 },
+        "spread_in": { "min": 2, "max": 4 },
+        "basis": "taproot habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 2, "max": 3, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 65, "days_max": 80, "basis": "from_sow", "note": "65–80 days from sow per UMN Extension", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_sow+65", "end": "from_sow+80", "basis": "days from sow to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_carrot_danvers_sow",
+          "kind": "direct_sow",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "05-25",
+          "timing_basis": "cool-season root crop, early–mid May for Minnesota",
+          "method": "",
+          "depth_in": 0.25,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Bolts in heat; keep soil moist."
+        },
+        {
+          "id": "rule_carrot_danvers_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_carrot_danvers_sow",
+          "start_offset_days": 65,
+          "end_offset_days": 80,
+          "timing_basis": "from sow to first harvest per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "From sow, not transplant."
+        }
+      ],
+      "sources": ["src_umn_midsummer"],
+      "notes": "Root crop. Keep thin and moist."
+    },
+    {
+      "id": "plant_cucumber_marketmore",
+      "common_name": "Cucumber",
+      "cultivar": "Marketmore 76",
+      "scientific_name": "Cucumis sativus",
+      "category": "vegetable",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Warm-season; sow after frost and warm soil."
+      },
+      "mature_size": {
+        "height_in": { "min": 36, "max": 60 },
+        "spread_in": { "min": 24, "max": 36 },
+        "basis": "vining habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 12, "max": 18, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 55, "days_max": 65, "basis": "from_sow", "note": "55–65 days from sow per UMN Extension", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_sow+55", "end": "from_sow+65", "basis": "days from sow to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_cucumber_marketmore_sow",
+          "kind": "direct_sow",
+          "anchor": "last_spring_freeze",
+          "start_offset_days": 36,
+          "end_offset_days": 46,
+          "timing_basis": "after last spring freeze and warm soil (sow kind)",
+          "method": "",
+          "depth_in": 0.5,
+          "spacing_in": null,
+          "source_ids": ["src_umn_beans"],
+          "confidence": "medium",
+          "limitations": "Anchored to the 32°F last-spring-freeze day; a manual baseline overrides this."
+        },
+        {
+          "id": "rule_cucumber_marketmore_hardening",
+          "kind": "harden_off",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_cucumber_marketmore_sow",
+          "start_offset_days": -2,
+          "end_offset_days": 0,
+          "timing_basis": "minimal hardening for direct-sown cucumbers; relative to the chosen sow date",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_beans"],
+          "confidence": "low",
+          "limitations": "Cucumbers are not hardened off; this rule keeps the field consistent but is weak."
+        },
+        {
+          "id": "rule_cucumber_marketmore_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_cucumber_marketmore_sow",
+          "start_offset_days": 55,
+          "end_offset_days": 65,
+          "timing_basis": "from sow to first harvest per UMN Extension",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_beans"],
+          "confidence": "medium",
+          "limitations": "From sow, not transplant."
+        }
+      ],
+      "sources": ["src_umn_beans"],
+      "notes": "Warm-season vining crop. Provide support if desired."
+    },
+    {
+      "id": "plant_basil_genovese",
+      "common_name": "Basil",
+      "cultivar": "Genovese",
+      "scientific_name": "Ocimum basilicum",
+      "category": "herb",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Warm-season herb; transplant after frost."
+      },
+      "mature_size": {
+        "height_in": { "min": 12, "max": 24 },
+        "spread_in": { "min": 12, "max": 18 },
+        "basis": "bushy herb habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 12, "max": 18, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 40, "days_max": 60, "basis": "from_transplant", "note": "40–60 days from transplant per UMN Extension herbs", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_transplant+40", "end": "from_transplant+60", "basis": "days from transplant to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_basil_genovese_start",
+          "kind": "start_indoors",
+          "anchor": "calendar",
+          "start_md": "04-10",
+          "end_md": "04-24",
+          "timing_basis": "6–8 weeks before transplant per UMN Extension herbs",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "Indoor light affects timing."
+        },
+        {
+          "id": "rule_basil_genovese_transplant",
+          "kind": "transplant",
+          "anchor": "last_spring_freeze",
+          "start_offset_days": 36,
+          "end_offset_days": 46,
+          "timing_basis": "after last spring freeze and warm soil (transplant kind)",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "Anchored to the 32°F last-spring-freeze day; a manual baseline overrides this."
+        },
+        {
+          "id": "rule_basil_genovese_hardening",
+          "kind": "harden_off",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_basil_genovese_transplant",
+          "start_offset_days": -10,
+          "end_offset_days": -3,
+          "timing_basis": "relative to the chosen transplant date",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "Only meaningful once a chosen transplant date exists."
+        },
+        {
+          "id": "rule_basil_genovese_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_basil_genovese_transplant",
+          "start_offset_days": 40,
+          "end_offset_days": 60,
+          "timing_basis": "from transplant to first harvest per UMN Extension herbs",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "From transplant, never from sow."
+        }
+      ],
+      "sources": ["src_umn_herbs"],
+      "notes": "Warm-season herb. Pinch to keep it bushy."
+    },
+    {
+      "id": "plant_cilantro_slowbolt",
+      "common_name": "Cilantro",
+      "cultivar": "Slow Bolt",
+      "scientific_name": "Coriandrum sativum",
+      "category": "herb",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "suitable",
+        "note": "Cool-season; bolts in heat. Succession sowings help."
+      },
+      "mature_size": {
+        "height_in": { "min": 8, "max": 12 },
+        "spread_in": { "min": 6, "max": 10 },
+        "basis": "herb habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 3, "max": 6, "basis": "center to center" },
+      "light": ["full_sun", "part_shade"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 45, "days_max": 60, "basis": "from_sow", "note": "45–60 days to first leaf harvest", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_sow+45", "end": "from_sow+60", "basis": "days from sow to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_cilantro_slowbolt_sow_spring",
+          "kind": "direct_sow",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "05-20",
+          "timing_basis": "cool-season, early–mid May for Minnesota",
+          "method": "",
+          "depth_in": 0.25,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs", "src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Bolts in heat."
+        },
+        {
+          "id": "rule_cilantro_slowbolt_succession_sow",
+          "kind": "succession_sow",
+          "anchor": "calendar",
+          "start_md": "07-15",
+          "end_md": "08-01",
+          "timing_basis": "succession sow for fall harvest after the heat break",
+          "method": "",
+          "depth_in": 0.25,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs", "src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "Bolts less in cool fall weather."
+        },
+        {
+          "id": "rule_cilantro_slowbolt_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_cilantro_slowbolt_sow_spring",
+          "start_offset_days": 45,
+          "end_offset_days": 60,
+          "timing_basis": "from sow to first harvest",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs", "src_umn_midsummer"],
+          "confidence": "medium",
+          "limitations": "From sow, not transplant."
+        }
+      ],
+      "sources": ["src_umn_herbs", "src_umn_midsummer"],
+      "notes": "Bolts fast. Succession sowings keep it producing."
+    },
+    {
+      "id": "plant_dill_bouquet",
+      "common_name": "Dill",
+      "cultivar": "Bouquet",
+      "scientific_name": "Anethum graveolens",
+      "category": "herb",
+      "lifecycle": "annual",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Direct-sown herb; blooms early."
+      },
+      "mature_size": {
+        "height_in": { "min": 12, "max": 24 },
+        "spread_in": { "min": 6, "max": 10 },
+        "basis": "herb habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 6, "max": 12, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 45, "days_max": 60, "basis": "from_sow", "note": "45–60 days to harvest", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_sow+45", "end": "from_sow+60", "basis": "days from sow to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_dill_bouquet_sow",
+          "kind": "direct_sow",
+          "anchor": "calendar",
+          "start_md": "05-15",
+          "end_md": "06-05",
+          "timing_basis": "early–mid May for Minnesota",
+          "method": "",
+          "depth_in": 0.25,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "Bolts in heat."
+        },
+        {
+          "id": "rule_dill_bouquet_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_dill_bouquet_sow",
+          "start_offset_days": 45,
+          "end_offset_days": 60,
+          "timing_basis": "from sow to first harvest",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "From sow, not transplant."
+        }
+      ],
+      "sources": ["src_umn_herbs"],
+      "notes": "Bolts early. Succession sowings help."
+    },
+    {
+      "id": "plant_chives",
+      "common_name": "Chives",
+      "cultivar": "",
+      "scientific_name": "Allium schoenoprasum",
+      "category": "herb",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Hardy perennial; divide when established."
+      },
+      "mature_size": {
+        "height_in": { "min": 8, "max": 14 },
+        "spread_in": { "min": 6, "max": 12 },
+        "basis": "clump habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 6, "max": 12, "basis": "center to center" },
+      "light": ["full_sun", "part_shade"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Suitable for Minnesota winter", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Meaningful only from the second season", "unknown": false },
+      "bloom": null,
+      "harvest": {
+        "start": "from_chosen",
+        "end": "calendar:06-01..09-30",
+        "basis": "from established plants, year after planting",
+        "note": "Meaningful from the second season onward; the establishment transplant is day zero.",
+        "anchor_kind": "rule_chives_plant",
+        "kind": "harvest",
+        "timing_basis": "from established plants, year after planting",
+        "source_ids": ["src_umn_herbs"],
+        "unknown": false
+      },
+      "rules": [
+        {
+          "id": "rule_chives_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "05-20",
+          "timing_basis": "plant or transplant into the ground after frost for Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; meaningful harvesting begins the following season."
+        }
+      ],
+      "sources": ["src_umn_herbs"],
+      "notes": "Native perennial. Harvest from the second season onward."
+    },
+    {
+      "id": "plant_parsley_flat_leaf",
+      "common_name": "Parsley",
+      "cultivar": "Flat Leaf",
+      "scientific_name": "Petroselinum crispum",
+      "category": "herb",
+      "lifecycle": "biennial",
+      "native_status": "introduced — not native to Minnesota",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Cool-season herb; transplant after frost."
+      },
+      "mature_size": {
+        "height_in": { "min": 8, "max": 12 },
+        "spread_in": { "min": 8, "max": 12 },
+        "basis": "herb habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 8, "max": 12, "basis": "center to center" },
+      "light": ["full_sun", "part_shade"],
+      "hardiness_zones": null,
+      "growth": { "days_min": 70, "days_max": 90, "basis": "from_transplant", "note": "70–90 days from transplant per UMN Extension herbs", "unknown": false },
+      "bloom": null,
+      "harvest": { "start": "from_transplant+70", "end": "from_transplant+90", "basis": "days from transplant to first harvest", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_parsley_flat_leaf_start",
+          "kind": "start_indoors",
+          "anchor": "calendar",
+          "start_md": "03-20",
+          "end_md": "04-10",
+          "timing_basis": "6–8 weeks before transplant per UMN Extension herbs",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "Indoor light affects timing."
+        },
+        {
+          "id": "rule_parsley_flat_leaf_transplant",
+          "kind": "transplant",
+          "anchor": "calendar",
+          "start_md": "05-10",
+          "end_md": "05-25",
+          "timing_basis": "after frost for Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "A manual baseline overrides this."
+        },
+        {
+          "id": "rule_parsley_flat_leaf_hardening",
+          "kind": "harden_off",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_parsley_flat_leaf_transplant",
+          "start_offset_days": -7,
+          "end_offset_days": -2,
+          "timing_basis": "relative to the chosen transplant date",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "Only meaningful once a chosen transplant date exists."
+        },
+        {
+          "id": "rule_parsley_flat_leaf_harvest",
+          "kind": "harvest",
+          "anchor": "from_chosen",
+          "anchor_kind": "rule_parsley_flat_leaf_transplant",
+          "start_offset_days": 70,
+          "end_offset_days": 90,
+          "timing_basis": "from transplant to first harvest per UMN Extension herbs",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_herbs"],
+          "confidence": "medium",
+          "limitations": "From transplant, never from sow."
+        }
+      ],
+      "sources": ["src_umn_herbs"],
+      "notes": "Cool-season herb. Slow starter."
+    },
+    {
+      "id": "plant_butterfly_milkweed",
+      "common_name": "Butterfly milkweed",
+      "cultivar": "",
+      "scientific_name": "Asclepias tuberosa",
+      "category": "perennial",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Native prairie perennial; well drained soil."
+      },
+      "mature_size": {
+        "height_in": { "min": 12, "max": 24 },
+        "spread_in": { "min": 12, "max": 24 },
+        "basis": "perennial clump habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 12, "max": 24, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "First-year growth is slow; bloom timing from established plants", "unknown": false },
+      "bloom": { "start_md": "07-01", "end_md": "08-15", "basis": "bloom onset per UMN prairie garden table (Jul–Aug)", "note": "Ranges are regional estimates, not site-specific.", "unknown": false },
+      "harvest": null,
+      "rules": [
+        {
+          "id": "rule_butterfly_milkweed_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container perennials after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; bloom is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native. Butterfly host plant."
+    },
+    {
+      "id": "plant_blue_false_indigo",
+      "common_name": "Blue false indigo",
+      "cultivar": "",
+      "scientific_name": "Baptisia australis",
+      "category": "perennial",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Long-lived prairie perennial; well drained soil."
+      },
+      "mature_size": {
+        "height_in": { "min": 24, "max": 60 },
+        "spread_in": { "min": 24, "max": 36 },
+        "basis": "long-lived perennial clump habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 24, "max": 36, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Slow to establish; bloom timing from established plants", "unknown": false },
+      "bloom": { "start_md": "06-01", "end_md": "07-15", "basis": "bloom onset per UMN prairie garden table (Jun–Jul)", "note": "Ranges are regional estimates, not site-specific.", "unknown": false },
+      "harvest": null,
+      "rules": [
+        {
+          "id": "rule_blue_false_indigo_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container perennials after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; bloom is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native. Long-lived."
+    },
+    {
+      "id": "plant_wild_bergamot",
+      "common_name": "Wild bergamot",
+      "cultivar": "",
+      "scientific_name": "Monarda fistulosa",
+      "category": "perennial",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Native pollinator perennial."
+      },
+      "mature_size": {
+        "height_in": { "min": 24, "max": 48 },
+        "spread_in": { "min": 18, "max": 24 },
+        "basis": "perennial habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 18, "max": 24, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Bloom timing from established plants", "unknown": false },
+      "bloom": { "start_md": "07-01", "end_md": "08-15", "basis": "bloom onset per UMN and pollinator guides (Jul–Aug)", "note": "UMN describes July–August; this is a regional estimate.", "unknown": false },
+      "harvest": null,
+      "rules": [
+        {
+          "id": "rule_wild_bergamot_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container perennials after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie", "src_mndnr_pollinator"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; bloom is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native. Pollinator plant."
+    },
+    {
+      "id": "plant_black_eyed_susan",
+      "common_name": "Black-eyed Susan",
+      "cultivar": "",
+      "scientific_name": "Rudbeckia hirta",
+      "category": "perennial",
+      "lifecycle": "annual",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Widely used native prairie flower."
+      },
+      "mature_size": {
+        "height_in": { "min": 18, "max": 36 },
+        "spread_in": { "min": 12, "max": 18 },
+        "basis": "perennial habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 12, "max": 18, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Bloom timing from established plants", "unknown": false },
+      "bloom": { "start_md": "07-01", "end_md": "08-20", "basis": "bloom onset per UMN prairie garden table (Jul–Aug)", "note": "Ranges are regional estimates, not site-specific.", "unknown": false },
+      "harvest": null,
+      "rules": [
+        {
+          "id": "rule_black_eyed_susan_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container perennials after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie", "src_mndnr_pollinator"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; bloom is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native. Widely used prairie flower."
+    },
+    {
+      "id": "plant_purple_coneflower",
+      "common_name": "Purple coneflower",
+      "cultivar": "",
+      "scientific_name": "Echinacea purpurea",
+      "category": "perennial",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Native prairie perennial; widely used."
+      },
+      "mature_size": {
+        "height_in": { "min": 24, "max": 48 },
+        "spread_in": { "min": 18, "max": 24 },
+        "basis": "perennial habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 18, "max": 24, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Bloom timing from established plants", "unknown": false },
+      "bloom": { "start_md": "06-20", "end_md": "09-15", "basis": "bloom onset per UMN prairie garden table (Jun–Sep)", "note": "This is a broad, honest regional range.", "unknown": false },
+      "harvest": null,
+      "rules": [
+        {
+          "id": "rule_purple_coneflower_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container perennials after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie", "src_mndnr_pollinator"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; bloom is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native. Widely used prairie perennial."
+    },
+    {
+      "id": "plant_smooth_blue_aster",
+      "common_name": "Smooth blue aster",
+      "cultivar": "",
+      "scientific_name": "Symphyotrichum laeve",
+      "category": "perennial",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Late-summer native aster; good for bloom-gap filling."
+      },
+      "mature_size": {
+        "height_in": { "min": 24, "max": 36 },
+        "spread_in": { "min": 18, "max": 24 },
+        "basis": "perennial habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 18, "max": 24, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Bloom timing from established plants", "unknown": false },
+      "bloom": { "start_md": "08-25", "end_md": "10-10", "basis": "late-summer bloom, Aug–Oct", "note": "Ranges are regional estimates, not site-specific.", "unknown": false },
+      "harvest": null,
+      "rules": [
+        {
+          "id": "rule_smooth_blue_aster_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container perennials after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie", "src_mndnr_pollinator"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; bloom is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native late-summer aster."
+    },
+    {
+      "id": "plant_meadow_blazing_star",
+      "common_name": "Meadow blazing star",
+      "cultivar": "",
+      "scientific_name": "Liatris ligulistylis",
+      "category": "perennial",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Late-summer native; good for bloom-gap filling."
+      },
+      "mature_size": {
+        "height_in": { "min": 24, "max": 48 },
+        "spread_in": { "min": 12, "max": 24 },
+        "basis": "perennial habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 12, "max": 24, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Bloom timing from established plants", "unknown": false },
+      "bloom": { "start_md": "08-15", "end_md": "09-25", "basis": "late-summer bloom, Aug–Sep", "note": "Ranges are regional estimates, not site-specific.", "unknown": false },
+      "harvest": null,
+      "rules": [
+        {
+          "id": "rule_meadow_blazing_star_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container perennials after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie", "src_mndnr_pollinator"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; bloom is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native late-summer spike."
+    },
+    {
+      "id": "plant_little_bluestem",
+      "common_name": "Little bluestem",
+      "cultivar": "",
+      "scientific_name": "Schizachyrium scoparium",
+      "category": "grass",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Native prairie grass; blooms August–September."
+      },
+      "mature_size": {
+        "height_in": { "min": 24, "max": 48 },
+        "spread_in": { "min": 8, "max": 12 },
+        "basis": "grass clump habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 12, "max": 18, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Growth timing from established plants", "unknown": false },
+      "bloom": null,
+      "seedhead": { "start_md": "08-10", "end_md": "09-25", "basis": "seedhead per regional grasses", "note": "Ranges are regional estimates, not site-specific.", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_little_bluestem_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container grasses after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; seedhead is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native. Seedhead only; no nectar bloom."
+    },
+    {
+      "id": "plant_big_bluestem",
+      "common_name": "Big bluestem",
+      "cultivar": "",
+      "scientific_name": "Andropogon gerardii",
+      "category": "grass",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Native prairie grass; blooms August–September."
+      },
+      "mature_size": {
+        "height_in": { "min": 36, "max": 96 },
+        "spread_in": { "min": 20, "max": 36 },
+        "basis": "tall grass clump habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 24, "max": 36, "basis": "center to center" },
+      "light": ["full_sun"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Growth timing from established plants", "unknown": false },
+      "bloom": null,
+      "seedhead": { "start_md": "08-10", "end_md": "09-25", "basis": "seedhead per regional grasses", "note": "Ranges are regional estimates, not site-specific.", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_big_bluestem_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container grasses after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; seedhead is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native. Tall seedhead; no nectar bloom."
+    },
+    {
+      "id": "plant_prairie_dropseed",
+      "common_name": "Prairie dropseed",
+      "cultivar": "",
+      "scientific_name": "Sporobolus heterolepis",
+      "category": "grass",
+      "lifecycle": "perennial",
+      "native_status": "native to Minnesota and the upper Midwest",
+      "suitability": {
+        "region_id": "mn_twin_cities",
+        "level": "recommended",
+        "note": "Native prairie grass; fine seedhead in late summer."
+      },
+      "mature_size": {
+        "height_in": { "min": 24, "max": 36 },
+        "spread_in": { "min": 12, "max": 24 },
+        "basis": "fine grass clump habit",
+        "unknown": false
+      },
+      "spacing_in": { "min": 12, "max": 24, "basis": "center to center" },
+      "light": ["full_sun", "part_shade"],
+      "hardiness_zones": { "min": 3, "max": 9, "note": "Native range includes Minnesota", "unknown": false },
+      "growth": { "days_min": null, "days_max": null, "basis": "established", "note": "Growth timing from established plants", "unknown": false },
+      "bloom": null,
+      "seedhead": { "start_md": "08-01", "end_md": "09-15", "basis": "seedhead per regional grasses", "note": "Ranges are regional estimates, not site-specific.", "unknown": false },
+      "rules": [
+        {
+          "id": "rule_prairie_dropseed_plant",
+          "kind": "plant_out",
+          "anchor": "calendar",
+          "start_md": "05-01",
+          "end_md": "06-10",
+          "timing_basis": "plant container grasses after frost; May–June in Minnesota",
+          "method": "",
+          "depth_in": null,
+          "spacing_in": null,
+          "source_ids": ["src_umn_prairie"],
+          "confidence": "medium",
+          "limitations": "Establishment timing only; seedhead is a regional estimate."
+        }
+      ],
+      "sources": ["src_umn_prairie", "src_mndnr_pollinator"],
+      "notes": "Native. Fine seedhead; no nectar bloom."
+    }
+  ]
+}

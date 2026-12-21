@@ -1,9 +1,79 @@
 {
-  "name": "Twin Cities",
-  "region": "Minnesota",
-  "zone_hint": "4b-5a",
-  "first_frost_approx": "2027-10-10",
-  "last_frost_approx": "2027-04-25",
-  "sample_yard_id": "sample_yard_tc01",
-  "sample_yard_name": "Sample Twin Cities Backyard"
+  "region_id": "mn_twin_cities",
+  "label": "Minnesota — Twin Cities metro",
+  "hardiness_zone": "5a",
+  "timezone": "America/Chicago",
+  "units_default": "imperial",
+  "latitude": 44.9633,
+  "longitude": -93.2683,
+  "station": {
+    "id": "USW00014922",
+    "name": "Minneapolis/St Paul AP",
+    "lat": 44.8831,
+    "lon": -93.2289,
+    "elev_ft": 872,
+    "distance_mi": 6.0
+  },
+  "freeze_normals": {
+    "dataset": "NOAA NCEI U.S. Climate Normals 1991–2020",
+    "dataset_url": "https://www.ncei.noaa.gov/data/normals-annualseasonal/1991-2020/access/USW00014922.csv",
+    "station_url": "https://ncei.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND:USW00014922/detail",
+    "threshold_f": 32,
+    "period": "1991-2020",
+    "metric": "spring: probability of a later freeze; fall: probability of an earlier freeze",
+    "freeze_free_days_median": 176,
+    "spring": {
+      ".10": "05-07",
+      ".20": "05-02",
+      ".30": "04-30",
+      ".40": "04-26",
+      ".50": "04-23",
+      ".60": "04-20",
+      ".70": "04-17",
+      ".80": "04-13",
+      ".90": "04-08"
+    },
+    "fall": {
+      ".10": "10-01",
+      ".20": "10-07",
+      ".30": "10-11",
+      ".40": "10-15",
+      ".50": "10-18",
+      ".60": "10-21",
+      ".70": "10-23",
+      ".80": "10-27",
+      ".90": "10-31"
+    },
+    "provenance": {
+      "kind": "historical_estimate",
+      "authority": "NOAA NCEI",
+      "url": "https://www.ncei.noaa.gov/data/normals-annualseasonal/1991-2020/access/USW00014922.csv",
+      "coverage": "Station USW00014922, 1991–2020",
+      "assumptions": [
+        "Historical statistics, not a forecast.",
+        "32°F threshold used here."
+      ]
+    },
+    "freeze_date_helper_url": "https://www.dnr.state.mn.us/climate/summaries_and_publications/freeze_date.html"
+  },
+  "sources": [
+    {
+      "id": "src_noaa_ncei",
+      "authority": "NOAA NCEI",
+      "title": "U.S. Climate Normals 1991–2020",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals",
+      "kind": "historical_estimate",
+      "coverage": "U.S. land-based stations",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "src_nws",
+      "authority": "NOAA National Weather Service",
+      "title": "Weather API documentation",
+      "url": "https://www.weather.gov/documentation/services-web-api",
+      "kind": "reference",
+      "coverage": "NWS products and endpoints",
+      "accessed": "2026-12-21"
+    }
+  ]
 }

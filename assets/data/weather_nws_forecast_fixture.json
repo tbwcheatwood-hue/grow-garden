@@ -1,0 +1,319 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "geo": "http://www.opengis.net/ont/geosparql#",
+            "unit": "http://codes.wmo.int/common/unit/",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "type": "Feature",
+    "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [
+                    -93.2627,
+                    44.9653
+                ],
+                [
+                    -93.2623,
+                    44.9867
+                ],
+                [
+                    -93.2926,
+                    44.9869
+                ],
+                [
+                    -93.2929,
+                    44.9655
+                ],
+                [
+                    -93.2627,
+                    44.9653
+                ]
+            ]
+        ]
+    },
+    "properties": {
+        "units": "us",
+        "forecastGenerator": "BaselineForecastGenerator",
+        "generatedAt": "2026-12-21T07:06:21+00:00",
+        "updateTime": "2026-12-21T06:26:35+00:00",
+        "validTimes": "2026-12-21T00:00:00+00:00/P8DT1H",
+        "elevation": {
+            "unitCode": "wmoUnit:m",
+            "value": 259.08
+        },
+        "periods": [
+            {
+                "number": 1,
+                "name": "Overnight",
+                "startTime": "2026-12-21T01:00:00-06:00",
+                "endTime": "2026-12-21T06:00:00-06:00",
+                "isDaytime": false,
+                "temperature": 24,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 0
+                },
+                "windSpeed": "0 mph",
+                "windDirection": "",
+                "icon": "https://api.weather.gov/icons/land/night/bkn?size=medium",
+                "shortForecast": "Mostly Cloudy",
+                "detailedForecast": "Mostly cloudy, with a low around 24. Northwest wind around 0 mph."
+            },
+            {
+                "number": 2,
+                "name": "Monday",
+                "startTime": "2026-12-21T06:00:00-06:00",
+                "endTime": "2026-12-21T18:00:00-06:00",
+                "isDaytime": true,
+                "temperature": 39,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 2
+                },
+                "windSpeed": "0 to 15 mph",
+                "windDirection": "SE",
+                "icon": "https://api.weather.gov/icons/land/day/bkn?size=medium",
+                "shortForecast": "Mostly Cloudy",
+                "detailedForecast": "Mostly cloudy. High near 39, with temperatures falling to around 36 in the afternoon. Southeast wind 0 to 15 mph, with gusts as high as 30 mph."
+            },
+            {
+                "number": 3,
+                "name": "Monday Night",
+                "startTime": "2026-12-21T18:00:00-06:00",
+                "endTime": "2026-12-22T06:00:00-06:00",
+                "isDaytime": false,
+                "temperature": 34,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 15
+                },
+                "windSpeed": "5 to 15 mph",
+                "windDirection": "ESE",
+                "icon": "https://api.weather.gov/icons/land/night/bkn/rain,20?size=medium",
+                "shortForecast": "Mostly Cloudy then Slight Chance Drizzle",
+                "detailedForecast": "A slight chance of drizzle after 5am. Mostly cloudy. Low around 34, with temperatures rising to around 37 overnight. East southeast wind 5 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 20%."
+            },
+            {
+                "number": 4,
+                "name": "Tuesday",
+                "startTime": "2026-12-22T06:00:00-06:00",
+                "endTime": "2026-12-22T18:00:00-06:00",
+                "isDaytime": true,
+                "temperature": 43,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 40
+                },
+                "windSpeed": "0 to 10 mph",
+                "windDirection": "ENE",
+                "icon": "https://api.weather.gov/icons/land/day/rain,40?size=medium",
+                "shortForecast": "Chance Drizzle",
+                "detailedForecast": "A chance of drizzle. Cloudy. High near 43, with temperatures falling to around 40 in the afternoon. East northeast wind 0 to 10 mph. Chance of precipitation is 40%."
+            },
+            {
+                "number": 5,
+                "name": "Tuesday Night",
+                "startTime": "2026-12-22T18:00:00-06:00",
+                "endTime": "2026-12-23T06:00:00-06:00",
+                "isDaytime": false,
+                "temperature": 25,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 49
+                },
+                "windSpeed": "5 to 15 mph",
+                "windDirection": "NNW",
+                "icon": "https://api.weather.gov/icons/land/night/rain,20/snow,50?size=medium",
+                "shortForecast": "Chance Drizzle then Chance Light Snow",
+                "detailedForecast": "A chance of drizzle before 1am, then a chance of snow and a slight chance of drizzle. Cloudy, with a low around 25. North northwest wind 5 to 15 mph. Chance of precipitation is 50%. New snow accumulation of less than half an inch possible."
+            },
+            {
+                "number": 6,
+                "name": "Wednesday",
+                "startTime": "2026-12-23T06:00:00-06:00",
+                "endTime": "2026-12-23T18:00:00-06:00",
+                "isDaytime": true,
+                "temperature": 29,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 79
+                },
+                "windSpeed": "15 to 20 mph",
+                "windDirection": "NNW",
+                "icon": "https://api.weather.gov/icons/land/day/snow,80?size=medium",
+                "shortForecast": "Snow",
+                "detailedForecast": "Snow. Cloudy. High near 29, with temperatures falling to around 24 in the afternoon. North northwest wind 15 to 20 mph, with gusts as high as 40 mph. Chance of precipitation is 80%. New snow accumulation of 3 to 5 inches possible."
+            },
+            {
+                "number": 7,
+                "name": "Wednesday Night",
+                "startTime": "2026-12-23T18:00:00-06:00",
+                "endTime": "2026-12-24T06:00:00-06:00",
+                "isDaytime": false,
+                "temperature": 13,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 73
+                },
+                "windSpeed": "20 mph",
+                "windDirection": "NW",
+                "icon": "https://api.weather.gov/icons/land/night/snow,70?size=medium",
+                "shortForecast": "Light Snow Likely",
+                "detailedForecast": "Snow likely. Mostly cloudy, with a low around 13. Northwest wind around 20 mph, with gusts as high as 40 mph. Chance of precipitation is 70%. New snow accumulation of 1 to 3 inches possible."
+            },
+            {
+                "number": 8,
+                "name": "Thursday",
+                "startTime": "2026-12-24T06:00:00-06:00",
+                "endTime": "2026-12-24T18:00:00-06:00",
+                "isDaytime": true,
+                "temperature": 21,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 49
+                },
+                "windSpeed": "15 to 20 mph",
+                "windDirection": "WNW",
+                "icon": "https://api.weather.gov/icons/land/day/snow,50/snow,20?size=medium",
+                "shortForecast": "Chance Light Snow",
+                "detailedForecast": "A chance of snow. Mostly cloudy, with a high near 21. West northwest wind 15 to 20 mph, with gusts as high as 35 mph. Chance of precipitation is 50%. New snow accumulation of 1 to 2 inches possible."
+            },
+            {
+                "number": 9,
+                "name": "Thursday Night",
+                "startTime": "2026-12-24T18:00:00-06:00",
+                "endTime": "2026-12-25T06:00:00-06:00",
+                "isDaytime": false,
+                "temperature": 10,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 7
+                },
+                "windSpeed": "10 to 15 mph",
+                "windDirection": "W",
+                "icon": "https://api.weather.gov/icons/land/night/sct?size=medium",
+                "shortForecast": "Partly Cloudy",
+                "detailedForecast": "Partly cloudy, with a low around 10. West wind 10 to 15 mph, with gusts as high as 30 mph."
+            },
+            {
+                "number": 10,
+                "name": "Christmas Day",
+                "startTime": "2026-12-25T06:00:00-06:00",
+                "endTime": "2026-12-25T18:00:00-06:00",
+                "isDaytime": true,
+                "temperature": 27,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 1
+                },
+                "windSpeed": "10 mph",
+                "windDirection": "WSW",
+                "icon": "https://api.weather.gov/icons/land/day/sct?size=medium",
+                "shortForecast": "Mostly Sunny",
+                "detailedForecast": "Mostly sunny, with a high near 27. West southwest wind around 10 mph."
+            },
+            {
+                "number": 11,
+                "name": "Friday Night",
+                "startTime": "2026-12-25T18:00:00-06:00",
+                "endTime": "2026-12-26T06:00:00-06:00",
+                "isDaytime": false,
+                "temperature": 18,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 1
+                },
+                "windSpeed": "5 to 10 mph",
+                "windDirection": "WSW",
+                "icon": "https://api.weather.gov/icons/land/night/sct?size=medium",
+                "shortForecast": "Partly Cloudy",
+                "detailedForecast": "Partly cloudy, with a low around 18. West southwest wind 5 to 10 mph."
+            },
+            {
+                "number": 12,
+                "name": "Saturday",
+                "startTime": "2026-12-26T06:00:00-06:00",
+                "endTime": "2026-12-26T18:00:00-06:00",
+                "isDaytime": true,
+                "temperature": 29,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 0
+                },
+                "windSpeed": "5 to 10 mph",
+                "windDirection": "WNW",
+                "icon": "https://api.weather.gov/icons/land/day/sct?size=medium",
+                "shortForecast": "Mostly Sunny",
+                "detailedForecast": "Mostly sunny, with a high near 29. West northwest wind 5 to 10 mph."
+            },
+            {
+                "number": 13,
+                "name": "Saturday Night",
+                "startTime": "2026-12-26T18:00:00-06:00",
+                "endTime": "2026-12-27T06:00:00-06:00",
+                "isDaytime": false,
+                "temperature": 14,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 0
+                },
+                "windSpeed": "5 mph",
+                "windDirection": "W",
+                "icon": "https://api.weather.gov/icons/land/night/sct?size=medium",
+                "shortForecast": "Partly Cloudy",
+                "detailedForecast": "Partly cloudy, with a low around 14. West wind around 5 mph."
+            },
+            {
+                "number": 14,
+                "name": "Sunday",
+                "startTime": "2026-12-27T06:00:00-06:00",
+                "endTime": "2026-12-27T18:00:00-06:00",
+                "isDaytime": true,
+                "temperature": 28,
+                "temperatureUnit": "F",
+                "temperatureTrend": null,
+                "probabilityOfPrecipitation": {
+                    "unitCode": "wmoUnit:percent",
+                    "value": 0
+                },
+                "windSpeed": "5 mph",
+                "windDirection": "WSW",
+                "icon": "https://api.weather.gov/icons/land/day/sct?size=medium",
+                "shortForecast": "Mostly Sunny",
+                "detailedForecast": "Mostly sunny, with a high near 28. West southwest wind around 5 mph."
+            }
+        ]
+    }
+}

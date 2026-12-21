@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "proj_legacy_rootglass",
+  "name": "Legacy Kitchen Garden",
+  "brand": {"app": "Rootglass", "subtitle": "Old development build"},
+  "region": {"id": "mn_twin_cities", "label": "Minnesota — Twin Cities metro", "hardiness_zone": "5a", "units_default": "imperial"},
+  "location": {"mode": "user", "label": "My old backyard", "latitude": 44.96, "longitude": -93.27},
+  "units": "metric",
+  "planning_year": 2026,
+  "layout": {
+    "beds": [
+      {"id": "bed_kitchen", "name": "Old Kitchen Bed", "x": -2.0, "z": -1.0, "width_m": 2.4, "depth_m": 1.2, "height_m": 0.3, "material": "cedar", "rotation_deg": 0.0, "legacy_tag": "keep_me"}
+    ],
+    "paths": [
+      {"id": "path_back", "name": "Back path", "x": 2.0, "z": 0.5, "width_m": 0.8, "depth_m": 5.0, "material": "gravel"}
+    ],
+    "fences": [
+      {"name": "Back fence", "x": 0.0, "z": 4.3, "width_m": 8.0, "depth_m": 0.1, "height_m": 1.8}
+    ],
+    "trellises": [
+      {"id": "trellis_old", "name": "Bean trellis", "x": -2.0, "z": -1.8, "width_m": 2.4, "depth_m": 0.08, "height_m": 2.0}
+    ],
+    "patios": [
+      {"id": "patio_old", "name": "Brick patio", "x": 2.2, "z": -2.5, "width_m": 2.4, "depth_m": 1.8, "material": "brick"}
+    ]
+  },
+  "plantings": [
+    {"id": "planting_tomato_old", "crop": "plant_tomato_early_girl", "bed": "bed_kitchen", "x": -2.6, "z": -1.1, "year": 2026, "status": "established", "custom_note": "heirloom from neighbor"},
+    {"id": "planting_bean_old", "crop": "plant_bean_provider", "bed": "bed_kitchen", "offset_x": 0.5, "offset_z": 0.2, "year": 2026}
+  ],
+  "journal": [
+    {"id": "entry_old_1", "type": "first_bloom", "at": "2025-07-13T09:10:00-05:00", "instance": "planting_tomato_old", "note": "First flower on the old kitchen tomato.", "value": 1, "units": "count", "legacy_mood": "hopeful"}
+  ],
+  "weather_overrides": {"mode": "manual", "note": "old override kept as weather cache"},
+  "task_states": {"task:old:done": {"status": "done", "completed_at": "2025-06-01T10:00:00-05:00"}},
+  "photos": [{"id": "photo_old_1", "filename": "photo_old_1.jpg", "original_filename": "old.jpg"}],
+  "legacy_extra": {"kept": true, "count": 3}
+}

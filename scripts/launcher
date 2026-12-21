@@ -1,27 +1,30 @@
 #!/usr/bin/env bash
+# G.R.O.W. launcher — opens the grow-garden project from this checkout.
 set -euo pipefail
 
-APP_DIR="${GROW_APP_DATA_DIR:-}"
-GODOT_BIN="${GROW_GODOT:-/snap/bin/godot-4}"
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/.." && pwd)"
 
-if [ -z "${APP_DIR:-}" ]; then
-  APP_DIR="$(mktemp -d "grow-live.XXXXXX")"
+if [[ -n "${GROW_GODOT:-}" ]]; then
+	read -r -a GODOT <<< "$GROW_GODOT"
+elif [[ -x /snap/bin/godot-4 ]]; then
+	GODOT=(/snap/bin/godot-4)
+elif command -v godot4 >/dev/null 2>&1; then
+	GODOT=(godot4)
+elif command -v godot >/dev/null 2>&1; then
+	GODOT=(godot)
+else
+	echo "Godot 4.8 was not found. Set GROW_GODOT." >&2
+	exit 1
 fi
 
-mkdir -p "${APP_DIR}"
+args=()
+for a in "${@:2}"; do
+	args+=("$a")
+done
 
-if [ ! -x "${GODOT_BIN}" ]; then
-  echo "Godot binary not found: ${GODOT_BIN}" >&2
-  exit 1
-fi
+# Use a per-user data folder only when the caller prefers it; otherwise Godot uses the
+# default user:// path for the G.R.O.W. custom user dir (grow-garden).
+export XDG_DATA_HOME="${GROW_APP_DATA_DIR:-${XDG_DATA_HOME:-}}"
 
-exec "${GODOT_BIN}" \
-  --project="${PROJECT_DIR}" \
-  --allow-fetching-web-content \
-  --headless=0 \
-  --no-window=0 \
-  --audio-driver=Opus \
-  --rendering-driver=vulkan \
-  --main-room-scene="res://src/ui/main.tscn" \
-  --data-dir="${APP_DIR}"
+exec "${GODOT[@]}" --path "$ROOT" "${args[@]}"

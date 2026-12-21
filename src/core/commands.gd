@@ -1,0 +1,314 @@
+extends RefCounted
+class_name GrowCommands
+## Stable-ID project commands. Grow.execute() wraps apply() in a full-project undo transaction.
+## apply() works on a deep copy and only copies back when every command succeeds, so a failed
+## batch never leaves a half-applied project behind.
+##
+## Supported ops:
+##   move_object(id, to:{x,z})            moves a bed or hardscape object; a bed carries its plantings
+##   update_object(id, fields:{...})       edits fields (x/z on a bed also carries its plantings)
+##   add_object(collection, object)        collection is "beds" or "hardscape"
+##   remove_object(id)                     removes an object; removing a bed also removes its plantings
+##                                         (journal entries keep their snapshot and are never deleted)
+##   add_plant_instance(instance)          adds one planting linked to an existing bed
+##   move_plant_instance(id, to:{x,z})     moves one planting inside its bed
+##   remove_plant_instance(id)             removes one planting; journal entries stay
+
+static func apply(project: Dictionary, commands: Array) -> bool:
+	if not (project.get("beds") is Array) or not (project.get("hardscape") is Array) or not (project.get("plant_instances") is Array):
+		return false
+	if not (commands is Array):
+		return false
+	var work: Dictionary = project.duplicate(true)
+	for cmd in commands:
+		if not (cmd is Dictionary):
+			return false
+		var ok := _apply_one(work, cmd)
+		if not ok:
+			return false
+	# Copy back into the caller's dictionary only after every command succeeded.
+	project.clear()
+	for k in work.keys():
+		project[k] = work[k]
+	return true
+
+static func _finite(v) -> bool:
+	if typeof(v) != TYPE_INT and typeof(v) != TYPE_FLOAT:
+		return false
+	return is_finite(float(v))
+
+static func _now() -> String:
+	return GrowDates.now_local_iso()
+
+static func _apply_one(p: Dictionary, cmd: Dictionary) -> bool:
+	var op := str(cmd.get("op", ""))
+	match op:
+		"move_object":
+			return _move_object(p, str(cmd.get("id", "")), cmd.get("to", {}))
+		"update_object":
+			return _update_object(p, str(cmd.get("id", "")), cmd.get("fields", {}))
+		"add_object":
+			return _add_object(p, str(cmd.get("collection", "")), cmd.get("object", {}))
+		"remove_object":
+			return _remove_object(p, str(cmd.get("id", "")))
+		"add_plant_instance":
+			return _add_plant_instance(p, cmd.get("instance", {}))
+		"move_plant_instance":
+			return _move_plant_instance(p, str(cmd.get("id", "")), cmd.get("to", {}))
+		"remove_plant_instance":
+			return _remove_plant_instance(p, str(cmd.get("id", "")))
+		_:
+			return false
+
+# ---------------------------------------------------------------------------
+# Object commands
+# ---------------------------------------------------------------------------
+
+static func _move_object(p: Dictionary, id: String, to) -> bool:
+	if id == "" or not (to is Dictionary):
+		return false
+	if not to.has("x") or not to.has("z") or not _finite(to["x"]) or not _finite(to["z"]):
+		return false
+	var hit := GrowSchema.find_object(p, id)
+	if hit.is_empty():
+		return false
+	var obj: Dictionary = hit["object"]
+	var dx := float(to["x"]) - float(obj.get("x", 0.0))
+	var dz := float(to["z"]) - float(obj.get("z", 0.0))
+	obj["x"] = float(to["x"])
+	obj["z"] = float(to["z"])
+	if obj.has("updated_at"):
+		obj["updated_at"] = _now()
+	if str(hit["kind"]) == "bed":
+		_move_bed_plantings(p, id, dx, dz)
+	return true
+
+static func _move_bed_plantings(p: Dictionary, bed_id: String, dx: float, dz: float) -> void:
+	if dx == 0.0 and dz == 0.0:
+		return
+	for inst in p.get("plant_instances", []):
+		if str(inst.get("bed_id", "")) == bed_id:
+			inst["x"] = snappedf(float(inst.get("x", 0.0)) + dx, 0.001)
+			inst["z"] = snappedf(float(inst.get("z", 0.0)) + dz, 0.001)
+			if inst.has("updated_at"):
+				inst["updated_at"] = _now()
+
+static func _update_object(p: Dictionary, id: String, fields) -> bool:
+	if id == "" or not (fields is Dictionary) or fields.is_empty():
+		return false
+	if fields.has("id") and str(fields["id"]) != id:
+		return false
+	var hit := GrowSchema.find_object(p, id)
+	if hit.is_empty():
+		return false
+	var obj: Dictionary = hit["object"]
+	# Validate before changing anything.
+	if fields.has("x") and not _finite(fields["x"]):
+		return false
+	if fields.has("z") and not _finite(fields["z"]):
+		return false
+	for dim in ["width_m", "depth_m"]:
+		if fields.has(dim) and (not _finite(fields[dim]) or float(fields[dim]) <= 0.0):
+			return false
+	if fields.has("height_m") and (not _finite(fields["height_m"]) or float(fields["height_m"]) < 0.0):
+		return false
+	if fields.has("rotation_deg") and not _finite(fields["rotation_deg"]):
+		return false
+	if fields.has("kind") and str(hit["kind"]) == "bed" and not GrowSchema.BED_KINDS.has(str(fields["kind"])):
+		return false
+	if fields.has("type") and str(hit["kind"]) == "hardscape" and not GrowSchema.HARDSCAPE_TYPES.has(str(fields["type"])):
+		return false
+	var dx := 0.0
+	var dz := 0.0
+	if fields.has("x"):
+		dx = float(fields["x"]) - float(obj.get("x", 0.0))
+	if fields.has("z"):
+		dz = float(fields["z"]) - float(obj.get("z", 0.0))
+	for k in fields.keys():
+		if k == "id":
+			continue
+		obj[k] = fields[k]
+	if obj.has("updated_at"):
+		obj["updated_at"] = _now()
+	if str(hit["kind"]) == "bed" and (dx != 0.0 or dz != 0.0):
+		_move_bed_plantings(p, id, dx, dz)
+	return true
+
+static func _all_id_exists(p: Dictionary, id: String) -> bool:
+	if GrowSchema.find_instance(p, id).size() > 0:
+		return true
+	return not GrowSchema.find_object(p, id).is_empty()
+
+static func _add_object(p: Dictionary, collection: String, raw) -> bool:
+	if not (raw is Dictionary):
+		return false
+	if collection == "beds":
+		var b: Dictionary = raw.duplicate(true)
+		if str(b.get("id", "")) == "":
+			b["id"] = GrowSchema.new_id("bed")
+		b["id"] = str(b["id"])
+		if _all_id_exists(p, b["id"]):
+			return false
+		if str(b.get("name", "")) == "":
+			b["name"] = "New raised bed"
+		b["kind"] = str(b.get("kind", "raised_bed"))
+		if not GrowSchema.BED_KINDS.has(b["kind"]):
+			return false
+		b["x"] = b.get("x", 0.0)
+		b["z"] = b.get("z", 0.0)
+		b["width_m"] = b.get("width_m", 2.0)
+		b["depth_m"] = b.get("depth_m", 1.0)
+		b["height_m"] = b.get("height_m", 0.35 if b["kind"] == "raised_bed" else 0.06)
+		b["rotation_deg"] = b.get("rotation_deg", 0.0)
+		if not _valid_object_numbers(b, false):
+			return false
+		if not b.has("material"):
+			b["material"] = "cedar" if b["kind"] == "raised_bed" else "soil_mulch"
+		if not b.has("notes"):
+			b["notes"] = ""
+		if not b.has("snap"):
+			b["snap"] = true
+		b["created_at"] = _now()
+		b["updated_at"] = _now()
+		p["beds"].append(b)
+		p["meta"]["updated_at"] = _now()
+		return true
+	if collection == "hardscape":
+		var h: Dictionary = raw.duplicate(true)
+		if str(h.get("id", "")) == "":
+			h["id"] = GrowSchema.new_id("hard")
+		h["id"] = str(h["id"])
+		if _all_id_exists(p, h["id"]):
+			return false
+		h["type"] = str(h.get("type", ""))
+		if not GrowSchema.HARDSCAPE_TYPES.has(h["type"]):
+			return false
+		if str(h.get("name", "")) == "":
+			h["name"] = "%s %s" % [h["type"].capitalize(), h["id"].replace("hard_", "")]
+		h["x"] = h.get("x", 0.0)
+		h["z"] = h.get("z", 0.0)
+		h["width_m"] = h.get("width_m", 2.0 if h["type"] in ["fence", "trellis"] else 0.9)
+		h["depth_m"] = h.get("depth_m", 0.12 if h["type"] in ["fence", "trellis"] else 1.0)
+		h["height_m"] = h.get("height_m", 2.0 if h["type"] == "trellis" else (1.85 if h["type"] == "fence" else 0.05))
+		h["rotation_deg"] = h.get("rotation_deg", 0.0)
+		if not _valid_object_numbers(h, true):
+			return false
+		if not h.has("material"):
+			h["material"] = "cedar" if h["type"] in ["fence", "trellis"] else str(h["type"])
+		if not h.has("notes"):
+			h["notes"] = ""
+		if not h.has("snap"):
+			h["snap"] = true
+		h["created_at"] = _now()
+		h["updated_at"] = _now()
+		p["hardscape"].append(h)
+		p["meta"]["updated_at"] = _now()
+		return true
+	return false
+
+static func _valid_object_numbers(o: Dictionary, hardscape: bool) -> bool:
+	for f in ["x", "z", "rotation_deg"]:
+		if not _finite(o.get(f)):
+			return false
+	for f in ["width_m", "depth_m"]:
+		if not _finite(o.get(f)) or float(o[f]) <= 0.0:
+			return false
+	if not _finite(o.get("height_m")) or float(o["height_m"]) < 0.0:
+		return false
+	return true
+
+static func _remove_object(p: Dictionary, id: String) -> bool:
+	if id == "":
+		return false
+	var bed_found := false
+	var kept_beds: Array = []
+	for b in p["beds"]:
+		if str(b.get("id", "")) == id:
+			bed_found = true
+		else:
+			kept_beds.append(b)
+	if bed_found:
+		p["beds"] = kept_beds
+		var kept_inst: Array = []
+		for inst in p["plant_instances"]:
+			if str(inst.get("bed_id", "")) != id:
+				kept_inst.append(inst)
+		p["plant_instances"] = kept_inst
+		# Journal entries keep their linked_label snapshot and instance/bed IDs. Task states stay.
+		p["meta"]["updated_at"] = _now()
+		return true
+	var kept_hard: Array = []
+	for h in p["hardscape"]:
+		if str(h.get("id", "")) != id:
+			kept_hard.append(h)
+	if kept_hard.size() != p["hardscape"].size():
+		p["hardscape"] = kept_hard
+		p["meta"]["updated_at"] = _now()
+		return true
+	return false
+
+# ---------------------------------------------------------------------------
+# Planting commands
+# ---------------------------------------------------------------------------
+
+static func _add_plant_instance(p: Dictionary, raw) -> bool:
+	if not (raw is Dictionary):
+		return false
+	var inst: Dictionary = raw.duplicate(true)
+	if str(inst.get("id", "")) == "":
+		inst["id"] = GrowSchema.new_id("inst")
+	inst["id"] = str(inst["id"])
+	if _all_id_exists(p, inst["id"]):
+		return false
+	var bed_id := str(inst.get("bed_id", ""))
+	if GrowSchema.find_bed(p, bed_id).is_empty():
+		return false
+	if str(inst.get("plant_id", "")) == "":
+		return false
+	if not _finite(inst.get("x")) or not _finite(inst.get("z")):
+		return false
+	if not _finite(inst.get("planted_year")):
+		inst["planted_year"] = int(p.get("planning_year", int(GrowDates.parse_date(GrowDates.today_iso())["year"])))
+	else:
+		inst["planted_year"] = int(inst["planted_year"])
+	if not inst.has("status"):
+		inst["status"] = "planned"
+	if not inst.has("label"):
+		inst["label"] = ""
+	if not inst.has("added_via"):
+		inst["added_via"] = "user"
+	if not inst.has("created_at"):
+		inst["created_at"] = _now()
+	if not inst.has("updated_at"):
+		inst["updated_at"] = _now()
+	p["plant_instances"].append(inst)
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _move_plant_instance(p: Dictionary, id: String, to) -> bool:
+	if id == "" or not (to is Dictionary):
+		return false
+	if not to.has("x") or not to.has("z") or not _finite(to["x"]) or not _finite(to["z"]):
+		return false
+	for inst in p["plant_instances"]:
+		if str(inst.get("id", "")) == id:
+			inst["x"] = float(to["x"])
+			inst["z"] = float(to["z"])
+			if inst.has("updated_at"):
+				inst["updated_at"] = _now()
+			p["meta"]["updated_at"] = _now()
+			return true
+	return false
+
+static func _remove_plant_instance(p: Dictionary, id: String) -> bool:
+	if id == "":
+		return false
+	var kept: Array = []
+	for inst in p["plant_instances"]:
+		if str(inst.get("id", "")) != id:
+			kept.append(inst)
+	if kept.size() == p["plant_instances"].size():
+		return false
+	p["plant_instances"] = kept
+	p["meta"]["updated_at"] = _now()
+	return true
