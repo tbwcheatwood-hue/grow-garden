@@ -1,0 +1,8 @@
+*.import
+*.uid
+.godot/
+user/
+build/
+*.bak
+.DS_Store
+.freebuff/
