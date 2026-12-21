@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=G.R.O.W.
+GenericName=Garden workspace
+Comment=Garden Resource and Organization Workspace — an offline-first, locally-stored garden almanac, 3D garden studio, and field journal for one labeled backyard.
+Exec=/home/monolith/JAWBS/grow-garden/scripts/launcher
+Icon=grow-garden
+Terminal=false
+Categories=Gardening;Office;Utility;
+Keywords=garden;almanac;planting;planning;
+StartupNotify=true
+StartupWMClass=G.R.O.W.
