@@ -1,0 +1,8 @@
+{
+  "source": "sample",
+  "label": "Sample dated Twin Cities weather",
+  "today": "2027-05-26",
+  "temperature_c": 18,
+  "precip_mm": 0.0,
+  "conditions": "sunny"
+}
