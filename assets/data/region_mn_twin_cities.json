@@ -1,0 +1,9 @@
+{
+  "name": "Twin Cities",
+  "region": "Minnesota",
+  "zone_hint": "4b-5a",
+  "first_frost_approx": "2027-10-10",
+  "last_frost_approx": "2027-04-25",
+  "sample_yard_id": "sample_yard_tc01",
+  "sample_yard_name": "Sample Twin Cities Backyard"
+}
