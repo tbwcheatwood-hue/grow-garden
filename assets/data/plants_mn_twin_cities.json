@@ -1,0 +1,38 @@
+[
+  {
+    "scientific_name": "Asclepias tuberosa",
+    "common_name": "Butterfly Weed",
+    "family": "Apocynaceae",
+    "sun": "full",
+    "water": "low",
+    "soil": "well_drained",
+    "bloom_start": "2027-05-20",
+    "bloom_end": "2027-08-10",
+    "height_cm": 65,
+    "notes": "Native perennial for pollinator border."
+  },
+  {
+    "scientific_name": "Echinacea purpurea",
+    "common_name": "Purple Coneflower",
+    "family": "Asteraceae",
+    "sun": "full",
+    "water": "moderate",
+    "soil": "loam",
+    "bloom_start": "2027-06-15",
+    "bloom_end": "2027-09-10",
+    "height_cm": 95,
+    "notes": "Long bloom window, strong pollinator draw."
+  },
+  {
+    "scientific_name": "Monarda fistulosa",
+    "common_name": "Wild Bergamot",
+    "family": "Lamiaceae",
+    "sun": "full_partial",
+    "water": "moderate",
+    "soil": "loam",
+    "bloom_start": "2027-07-01",
+    "bloom_end": "2027-08-20",
+    "height_cm": 80,
+    "notes": "Mint family, may spread in open beds."
+  }
+]
