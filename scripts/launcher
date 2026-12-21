@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="${GROW_APP_DATA_DIR:-}"
+GODOT_BIN="${GROW_GODOT:-/snap/bin/godot-4}"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [ -z "${APP_DIR:-}" ]; then
+  APP_DIR="$(mktemp -d "grow-live.XXXXXX")"
+fi
+
+mkdir -p "${APP_DIR}"
+
+if [ ! -x "${GODOT_BIN}" ]; then
+  echo "Godot binary not found: ${GODOT_BIN}" >&2
+  exit 1
+fi
+
+exec "${GODOT_BIN}" \
+  --project="${PROJECT_DIR}" \
+  --allow-fetching-web-content \
+  --headless=0 \
+  --no-window=0 \
+  --audio-driver=Opus \
+  --rendering-driver=vulkan \
+  --main-room-scene="res://src/ui/main.tscn" \
+  --data-dir="${APP_DIR}"
