@@ -92,7 +92,7 @@ func _build_cultivar_form(parent: VBoxContainer) -> void:
 	parent.add_child(family_field)
 	var save := UIKit.button("Save custom cultivar", "primary", "sm", 12)
 	save.pressed.connect(func() -> void:
-		var nm := name_field.text.strip_edges()
+		var nm: String = name_field.text.strip_edges()
 		if nm == "":
 			Grow.show_toast("warning", "Enter a name.")
 			return
