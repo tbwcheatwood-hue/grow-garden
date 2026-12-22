@@ -54,6 +54,9 @@ func reset_chat() -> void:
 # ------------------------------------------------------------------
 
 func stream_chat(req_id: String, messages: Array, opts: Dictionary = {}) -> void:
+	if not bool(config.get("enabled", false)) or OS.get_environment("GROW_OFFLINE") != "":
+		request_failed.emit(req_id, "AI disabled or offline")
+		return
 	_active_streams[req_id] = {"cancelled": false, "client": null}
 	var use_stateful := bool(config.get("use_stateful_chat", true))
 	var temp := float(opts.get("temperature", config.get("temperature_chat", 0.4)))
@@ -180,15 +183,15 @@ func stream_chat(req_id: String, messages: Array, opts: Dictionary = {}) -> void
 		var chunk := http.read_response_body_chunk()
 		if chunk.size() > 0:
 			buffer.append_array(chunk)
-			# process complete lines
-			var text := buffer.get_string_from_utf8()
-			# handle partial utf8: if invalid, keep buffer
-			# We'll split on \n and keep remainder
-			var lines := text.split("\n")
-			# keep last partial
-			var remainder := lines[lines.size() - 1]
-			for i in range(lines.size() - 1):
-				var line := lines[i].strip_edges()
+			# process complete lines (byte-safe framing)
+			var nl_pos := buffer.rfind(10)  # 10 == '\n'
+			if nl_pos < 0:
+				continue
+			var complete := buffer.slice(0, nl_pos + 1)
+			buffer = buffer.slice(nl_pos + 1, buffer.size())
+			var text := complete.get_string_from_utf8()
+			for line_raw in text.split("\n"):
+				var line := line_raw.strip_edges()
 				if line == "":
 					continue
 				if is_native:
@@ -209,11 +212,6 @@ func stream_chat(req_id: String, messages: Array, opts: Dictionary = {}) -> void
 					if parsed_delta.has("reasoning") and parsed_delta["reasoning"] != "":
 						reasoning_text += str(parsed_delta["reasoning"])
 						reasoning_delta.emit(req_id, str(parsed_delta["reasoning"]))
-					if parsed_delta.has("done") and parsed_delta["done"]:
-						# finish
-						pass
-			# update buffer to remainder bytes
-			buffer = remainder.to_utf8_buffer()
 		if st == HTTPClient.STATUS_DISCONNECTED or st == HTTPClient.STATUS_CONNECTION_ERROR:
 			break
 		if st == HTTPClient.STATUS_BODY or st == HTTPClient.STATUS_REQUESTING:
@@ -325,6 +323,8 @@ func _parse_openai_line(line: String) -> Dictionary:
 # ------------------------------------------------------------------
 
 func request_structured_json(req_id: String, schema_name: String, schema: Dictionary, messages: Array, opts: Dictionary = {}) -> Dictionary:
+	if not bool(config.get("enabled", false)) or OS.get_environment("GROW_OFFLINE") != "":
+		return {"ok": false, "data": null, "stats": {}, "error": "AI disabled or offline"}
 	var model := str(opts.get("model", config.get("structured_model", config.get("chat_model", ""))))
 	var temp := float(opts.get("temperature", config.get("temperature_structured", 0.0)))
 	var body := {
@@ -467,5 +467,6 @@ func _http_simple(method: int, path: String, body: String, timeout: float) -> Di
 		if ch.size() > 0:
 			bytes.append_array(ch)
 		await get_tree().process_frame
+	var code := http.get_response_code()
 	http.close()
-	return {"ok": true, "status": http.get_response_code(), "body": bytes.get_string_from_utf8(), "error": ""}
+	return {"ok": true, "status": code, "body": bytes.get_string_from_utf8(), "error": ""}

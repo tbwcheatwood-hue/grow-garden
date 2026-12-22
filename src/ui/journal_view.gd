@@ -83,12 +83,6 @@ func _build_quick_log() -> void:
 			Grow.show_toast("error", str(r2.get("message", "Could not add.")))
 	)
 	row.add_child(parse_btn)
-	# Vision triage button
-	var vision_btn := UIKit.compact_button("Diagnose photo", false, true, 120, 10)
-	vision_btn.pressed.connect(func() -> void:
-		Grow.show_toast("info", "Vision triage requires a photo path; use journal entry photos.")
-	)
-	row.add_child(vision_btn)
 	_root.add_child(row)
 
 func _build_add_bar() -> void:

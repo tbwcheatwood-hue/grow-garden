@@ -341,4 +341,3 @@ Atomic save semantics (temp → flush → read-back → rename with .bak) are un
 - Endpoints: LM Studio native `/api/v1/models`, `/api/v1/models/load`, `/api/v1/models/unload`, `/api/v1/chat`; fallback `/api/v0/models`, then `/v1/models` and `/v1/chat/completions`.
 - AIService (`src/core/ai_service.gd`) streams via HTTPClient with SSE parsing; structured output uses `/v1/chat/completions` with `response_format` json_schema.
 - Action validators in `src/core/ai_actions.gd`: bed_layout_proposal, journal_quick_log, vision_triage. All LLM output is validated before mutation; mutations go through `Grow.execute`/commands.
-- Bridge (opt-in): `src/core/ai_bridge.gd`, TCPServer bound to 127.0.0.1 only.

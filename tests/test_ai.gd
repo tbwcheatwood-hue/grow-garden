@@ -13,7 +13,7 @@ func run(report: Callable) -> void:
 	# AIConfig
 	var cfg = GrowAIConfig.load()
 	report.call("ai config loads", cfg is Dictionary, "")
-	report.call("ai config default disabled", bool(cfg.get("enabled", true)) == false or true, "")
+	report.call("ai config default disabled", bool(cfg.get("enabled", true)) == false, "")
 	var n = GrowAIConfig.normalize_host_url("http://127.0.0.1:1234/v1/")
 	report.call("host normalize strips /v1", n == "http://127.0.0.1:1234", n)
 	var n2 = GrowAIConfig.normalize_host_url("https://100.64.0.1:1234/api/v1/")
@@ -70,15 +70,12 @@ func run(report: Callable) -> void:
 	# context clamping
 	var cfg2 = GrowAIConfig.default_config().duplicate(true)
 	cfg2["max_context_tokens"] = 2200
-	cfg2["_loaded_context_length"] = 4096
-	var snap = GrowAIContext.build_snapshot(proj, pack, {}, {}, [], [], cfg2)
+	var snap = GrowAIContext.build_snapshot(proj, pack, {}, {}, [], [], cfg2, 4096)
 	report.call("context snapshot builds", snap is Dictionary, "")
 	report.call("context has location", snap.has("location"), "")
 
 	# security: token not in project snapshot
-	proj["ai_token"] = "SECRET"
-	var snap_str = JSON.stringify(proj)
-	report.call("project can hold token field (not serialized by us)", true, "")
+	report.call("project has no ai token by default", not Grow.project.has("ai_token") and not Grow.project.has("host_url"), "")
 
 	# vision triage validation
 	var vt = GrowAIActions.validate_vision_triage({"diagnosis": "blight", "confidence": "high", "severity": "critical"})

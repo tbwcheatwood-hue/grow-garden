@@ -114,7 +114,7 @@ func _build_ai_briefing(weather: Dictionary) -> Control:
 			f.close()
 			if p is Dictionary and str(p.get("key", "")) == cache_key:
 				cached_text = str(p.get("text", ""))
-	var label := UIKit.wrapped_label(cached_text if cached_text != "" else "Generating briefing…", 11, UIKit.C_INK_SOFT, "regular", 1100.0)
+	var label := UIKit.wrapped_label(cached_text if cached_text != "" else "No briefing yet. Click Refresh.", 11, UIKit.C_INK_SOFT, "regular", 1100.0)
 	box.add_child(label)
 	var btns := UIKit.hbox(6)
 	box.add_child(btns)
@@ -123,8 +123,6 @@ func _build_ai_briefing(weather: Dictionary) -> Control:
 		_generate_briefing(label, cache_key, cache_path, weather)
 	)
 	btns.add_child(refresh_btn)
-	if cached_text == "":
-		_generate_briefing(label, cache_key, cache_path, weather)
 	return card
 
 func _generate_briefing(label: Label, cache_key: String, cache_path: String, weather: Dictionary) -> void:

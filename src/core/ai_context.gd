@@ -2,10 +2,11 @@ extends RefCounted
 class_name GrowAIContext
 ## Builds a clamped JSON context snapshot for the AI.
 
-static func build_snapshot(project: Dictionary, pack: Dictionary, region: Dictionary, weather: Dictionary, worklist_items: Array, journal_entries: Array, cfg: Dictionary) -> Dictionary:
+static func build_snapshot(project: Dictionary, pack: Dictionary, region: Dictionary, weather: Dictionary, worklist_items: Array, journal_entries: Array, cfg: Dictionary, loaded_context_length: int = 0) -> Dictionary:
 	var max_tokens := int(cfg.get("max_context_tokens", 2200))
-	# clamp against loaded model context if provided
-	var loaded_ctx := int(cfg.get("_loaded_context_length", 0))
+	var loaded_ctx := loaded_context_length
+	if loaded_ctx <= 0:
+		loaded_ctx = int(cfg.get("loaded_context_length", 0))
 	if loaded_ctx > 0:
 		var reserve := int(loaded_ctx * 0.4)
 		var budget := loaded_ctx - reserve

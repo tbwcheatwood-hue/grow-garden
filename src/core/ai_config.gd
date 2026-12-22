@@ -36,8 +36,6 @@ static func default_config() -> Dictionary:
 		"timeout_sec": 60.0,
 		"health_timeout_sec": 3.0,
 		"max_context_tokens": 2200,
-		"bridge_enabled": false,
-		"bridge_port": 47821,
 	}
 
 static func normalize_host_url(raw: String) -> String:

@@ -78,7 +78,6 @@ func _ready() -> void:
 	_ai_settings = AISettingsDialog.new()
 	_ai_settings.visible = false
 	add_child(_ai_settings)
-	# Bridge lifecycle hook (disabled inline; see ai_bridge)
 	pass
 	Grow.screen_changed.connect(_on_screen_changed)
 	Grow.project_changed.connect(_on_project_changed)

@@ -20,8 +20,6 @@ var _flash: CheckButton
 var _offload: CheckButton
 var _unload_vision: CheckButton
 var _stateful: CheckButton
-var _bridge: CheckButton
-var _bridge_port: SpinBox
 var _models_box: VBoxContainer
 var _status_label: Label
 
@@ -103,12 +101,6 @@ func _build() -> void:
 	_unload_vision = CheckButton.new(); _unload_vision.text = "Unload Vision After Triage"; root.add_child(_unload_vision)
 	_stateful = CheckButton.new(); _stateful.text = "Native Stateful Chat (/api/v1/chat)"; root.add_child(_stateful)
 
-	# bridge
-	root.add_child(UIKit.section_label("BRIDGE"))
-	_bridge = CheckButton.new(); _bridge.text = "Enable Localhost Bridge"; root.add_child(_bridge)
-	_bridge_port = SpinBox.new(); _bridge_port.min_value = 1024; _bridge_port.max_value = 65535; _bridge_port.value = 47821
-	root.add_child(_bridge_port)
-
 	var savebtn := UIKit.button("Save", "primary", "sm", 12)
 	savebtn.pressed.connect(_save)
 	root.add_child(savebtn)
@@ -126,11 +118,8 @@ func _load_into_ui() -> void:
 	_offload.button_pressed = bool(cfg.get("offload_kv_cache_to_gpu", true))
 	_unload_vision.button_pressed = bool(cfg.get("unload_vision_after_use", false))
 	_stateful.button_pressed = bool(cfg.get("use_stateful_chat", true))
-	_bridge.button_pressed = bool(cfg.get("bridge_enabled", false))
-	_bridge_port.value = int(cfg.get("bridge_port", 47821))
 	_refresh_profile_list()
 	_populate_roles(cfg)
-	_refresh_model_table(cfg)
 
 func _refresh_profile_list() -> void:
 	_profile_list.clear()
@@ -167,10 +156,6 @@ func _test_connection() -> void:
 		_status_label.text = "Failed: " + str(res.get("error",""))
 	# populate roles from discovered
 	_populate_roles_from(res.get("models", []))
-
-func _refresh_model_table(cfg: Dictionary) -> void:
-	# placeholder; populated after test
-	pass
 
 func _refresh_model_table_with(models: Array) -> void:
 	for c in _models_box.get_children():
@@ -260,8 +245,6 @@ func _save() -> void:
 	cfg["offload_kv_cache_to_gpu"] = _offload.button_pressed
 	cfg["unload_vision_after_use"] = _unload_vision.button_pressed
 	cfg["use_stateful_chat"] = _stateful.button_pressed
-	cfg["bridge_enabled"] = _bridge.button_pressed
-	cfg["bridge_port"] = int(_bridge_port.value)
 	# roles
 	if _chat_dd.selected >= 0:
 		cfg["chat_model"] = str(_chat_dd.get_item_metadata(_chat_dd.selected))
