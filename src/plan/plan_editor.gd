@@ -73,6 +73,11 @@ var _show_overlays := false
 var _show_sun := false
 var _show_square_foot := false
 var _timeline_panel: PanelContainer
+var _add_plant_popup: PopupPanel
+var _add_plant_plant_ob: OptionButton
+var _add_plant_bed_ob: OptionButton
+var _add_plant_plant_ids: Array = []
+var _add_plant_bed_ids: Array = []
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
@@ -264,6 +269,7 @@ func _build_overlays() -> void:
 	_add_tool_button("add_path", "Add path", 78, "Place a new gravel path in a free spot.")
 	_add_tool_button("add_trellis", "Add trellis", 86, "Place a new cedar trellis in a free spot.")
 	_add_tool_button("add_fence", "Add fence", 80, "Place a new cedar fence run in a free spot.")
+	_add_tool_button("add_plant", "Add plant", 84, "Add a plant from the regional pack into a selected bed.")
 	var sep := ColorRect.new()
 	sep.color = Color(1, 1, 1, 0.14)
 	sep.custom_minimum_size = Vector2(1, 24)
@@ -346,6 +352,24 @@ func _build_overlays() -> void:
 			queue_redraw()
 		)
 		trow.add_child(b)
+
+	# Add-plant popup.
+	_add_plant_popup = PopupPanel.new()
+	_add_plant_popup.size = Vector2i(360, 220)
+	add_child(_add_plant_popup)
+	var apbox := UIKit.vbox(8)
+	apbox.custom_minimum_size = Vector2(320, 0)
+	_add_plant_popup.add_child(apbox)
+	apbox.add_child(UIKit.label("Add plant to bed", 12, UIKit.C_INK, "bold"))
+	apbox.add_child(UIKit.label("Plant", 10, UIKit.C_INK_SOFT, "bold"))
+	_add_plant_plant_ob = UIKit.option([])
+	apbox.add_child(_add_plant_plant_ob)
+	apbox.add_child(UIKit.label("Bed", 10, UIKit.C_INK_SOFT, "bold"))
+	_add_plant_bed_ob = UIKit.option([])
+	apbox.add_child(_add_plant_bed_ob)
+	var place_btn := UIKit.button("Place plant", "primary", "sm", 12)
+	place_btn.pressed.connect(_on_place_plant)
+	apbox.add_child(place_btn)
 
 	_conflict_panel = UIKit.panel(Color(0.20, 0.14, 0.07, 0.95), 12, Color(0.86, 0.62, 0.28, 0.55), 1, 14, 10)
 	_conflict_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -450,6 +474,8 @@ func _on_tool_pressed(key: String) -> void:
 			_add_at_free_spot("hardscape", {"type": "fence", "name": "New cedar fence", "width_m": 2.4, "depth_m": 0.12, "height_m": 1.8, "x": 0.0, "z": 0.0, "material": "cedar"})
 		"fit":
 			fit_view()
+		"add_plant":
+			_open_add_plant_popup()
 
 func _find_free_spot(template: Dictionary, collection: String) -> Dictionary:
 	## Scans a 0.25 m grid for a spot where the new object does not overlap beds/hardscape.
@@ -501,6 +527,64 @@ func _add_at_free_spot(collection: String, template: Dictionary) -> void:
 		Grow.show_toast("success", "%s placed. Drag it to arrange, or press Ctrl+Z to undo." % str(template.get("name", "Item")))
 	else:
 		Grow.show_toast("error", str(res.get("message", "The object could not be added.")))
+
+func _open_add_plant_popup() -> void:
+	if _add_plant_popup == null:
+		return
+	# Refresh plant options.
+	_add_plant_plant_ids.clear()
+	_add_plant_plant_ob.clear()
+	for pdef in Grow.pack_plants():
+		if not (pdef is Dictionary):
+			continue
+		var pid := str(pdef.get("id", ""))
+		if pid == "":
+			continue
+		var nm := str(pdef.get("common_name", pid))
+		var cult := str(pdef.get("cultivar", ""))
+		if cult != "":
+			nm += " ‘" + cult + "’"
+		_add_plant_plant_ids.append(pid)
+		_add_plant_plant_ob.add_item(nm)
+	# Refresh bed options.
+	_add_plant_bed_ids.clear()
+	_add_plant_bed_ob.clear()
+	for b in Grow.project.get("beds", []):
+		if not (b is Dictionary):
+			continue
+		_add_plant_bed_ids.append(str(b.get("id", "")))
+		_add_plant_bed_ob.add_item(str(b.get("name", b.get("id", "Bed"))))
+	if _add_plant_plant_ids.is_empty() or _add_plant_bed_ids.is_empty():
+		Grow.show_toast("warning", "Add a bed and ensure the plant pack is loaded first.")
+		return
+	_add_plant_popup.popup_centered(Vector2i(360, 220))
+
+func _on_place_plant() -> void:
+	var pi := _add_plant_plant_ob.selected
+	var bi := _add_plant_bed_ob.selected
+	if pi < 0 or pi >= _add_plant_plant_ids.size():
+		return
+	if bi < 0 or bi >= _add_plant_bed_ids.size():
+		return
+	var plant_id := str(_add_plant_plant_ids[pi])
+	var bed_id := str(_add_plant_bed_ids[bi])
+	var bed := GrowSchema.find_bed(Grow.project, bed_id)
+	if bed.is_empty():
+		Grow.show_toast("error", "That bed no longer exists.")
+		return
+	var cx := float(bed.get("x", 0.0))
+	var cz := float(bed.get("z", 0.0))
+	var year := int(Grow.project.get("planning_year", 2027))
+	var inst := GrowSchema.make_plant_instance(plant_id, bed_id, cx, cz, year)
+	var res: Dictionary = Grow.execute([{"op": "add_plant_instance", "instance": inst}], "Add plant")
+	if bool(res.get("ok", false)):
+		Grow.set_selection(str(inst["id"]), "plant_instance")
+		edit_committed.emit("Add plant")
+		Grow.show_toast("success", "Plant placed at bed center. Drag to arrange.")
+		if _add_plant_popup != null:
+			_add_plant_popup.hide()
+	else:
+		Grow.show_toast("error", str(res.get("message", "Could not add the plant.")))
 
 func _arm_remove() -> void:
 	if not _enabled or not _has_selection():
