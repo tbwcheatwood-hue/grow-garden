@@ -51,7 +51,7 @@ func refresh() -> void:
 	var fbar := UIKit.hbox(6)
 	page.add_child(fbar)
 	for p in ["", "urgent", "today", "this_week"]:
-		var lbl := "All" if p == "" else p.replace("_", " ").capitalize()
+		var lbl: String = "All" if p == "" else p.replace("_", " ").capitalize()
 		var b := UIKit.compact_button(lbl, _filter_priority == p, false, 70, 10)
 		b.pressed.connect(func() -> void:
 			_filter_priority = p
@@ -67,7 +67,7 @@ func refresh() -> void:
 	add_row.add_child(custom_field)
 	var add_btn := UIKit.button("Add task", "primary", "sm", 12)
 	add_btn.pressed.connect(func() -> void:
-		var t := custom_field.text.strip_edges()
+		var t = custom_field.text.strip_edges()
 		if t == "":
 			Grow.show_toast("warning", "Enter a task title.")
 			return
@@ -99,7 +99,7 @@ func _build_item(it: Dictionary) -> Control:
 	var title := str(it.get("title", "Task"))
 	var status := str(it.get("status", "open"))
 	var prio := str(it.get("priority", "this_week"))
-	box.add_child(UIKit.hbox_with([UIKit.chip(prio, "model", 9), UIKit.label(title, 14, UIKit.C_INK, "bold")]))
+	box.add_child(hbox_with([UIKit.chip(prio, "model", 9), UIKit.label(title, 14, UIKit.C_INK, "bold")]))
 	var detail := str(it.get("detail", ""))
 	if detail != "":
 		box.add_child(UIKit.wrapped_label(detail, 10, UIKit.C_INK_SOFT, "regular", 900.0))

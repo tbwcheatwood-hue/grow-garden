@@ -1,5 +1,6 @@
 extends RefCounted
 class_name GrowExports
+const AlmanacView = preload("res://src/ui/almanac_view.gd")
 ## Production exporters: ICS calendar, seed shopping list (MD+CSV), bed maps (SVG+PNG).
 
 static func _slug(text: String) -> String:
@@ -392,9 +393,9 @@ static func build_worklist_html(wl: Dictionary) -> String:
 		if not (raw is Dictionary):
 			continue
 		var it: Dictionary = raw
-		var kind := item_kind(it)
-		var title_s := item_title(it)
-		var where_s := item_where(it)
+		var kind := AlmanacView.item_kind(it)
+		var title_s := AlmanacView.item_title(it)
+		var where_s := AlmanacView.item_where(it)
 		var sug_s := str(it.get("suggested_start", it.get("start_date", "")))
 		var sug_e := str(it.get("suggested_end", it.get("end_date", sug_s)))
 		var cho_s := str(it.get("chosen_start", ""))
@@ -405,15 +406,15 @@ static func build_worklist_html(wl: Dictionary) -> String:
 		var limits := str(it.get("limitations", ""))
 		var status := str(it.get("status", ""))
 		if kind in ["bloom", "bloom_gap", "watch", "frost", "heat"]:
-			sug_s = item_start(it)
-			sug_e = item_end(it)
+			sug_s = AlmanacView.item_start(it)
+			sug_e = AlmanacView.item_end(it)
 			cho_s = ""
 			cho_e = ""
 		var date_bits: Array = []
 		if kind == "bloom":
 			date_bits.append("Expected window: " + _html_range(sug_s, sug_e))
 		elif kind in ["bloom_gap", "watch", "frost", "heat"]:
-			date_bits.append(_html_range(item_start(it), item_end(it)))
+			date_bits.append(_html_range(AlmanacView.item_start(it), AlmanacView.item_end(it)))
 		else:
 			date_bits.append("Suggested: " + _html_range(sug_s, sug_e))
 			if cho_s != "" and GrowDates.is_valid_date(cho_s):
