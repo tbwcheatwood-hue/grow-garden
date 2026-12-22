@@ -96,7 +96,7 @@ func _build_quick_log() -> void:
 	lib_btn.pressed.connect(func() -> void:
 		var t := input.text.strip_edges()
 		if t == "":
-			t = "symptom"
+			t = ""
 		Grow.open_library_search(t)
 	)
 	row.add_child(lib_btn)

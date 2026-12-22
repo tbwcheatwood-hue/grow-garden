@@ -18,6 +18,7 @@ var _selected_category: String = ""
 var _selected_entry_id: String = ""
 var _history: Array = []
 var _history_idx: int = -1
+var _navigating: bool = false
 var _debounce: Timer
 var _filters: Dictionary = {"scale": "", "season": "", "match_active_zone": false, "bookmarked_only": false, "evidence_tier": ""}
 var _quick_tab: String = "categories"  # categories|bookmarks|recent|symptoms|calculators
@@ -159,11 +160,10 @@ func _refresh_results() -> void:
 \t\t\tb.pressed.connect(_make_calc_cb(cid))
 \t\t\t_results_box.add_child(b)
 \t\treturn
-\tif _quick_tab == "bookmarks":
-\t\tfor id in GrowLibraryDB.is_bookmarked("") if false else []:
-\t\t\tpass
-\t\tfor id in _bookmark_ids():
-\t\t\t_add_result_card(GrowLibraryDB.get_entry(id))
+	if _quick_tab == "bookmarks":
+		for id in GrowLibraryDB.list_bookmarks():
+			_add_result_card(GrowLibraryDB.get_entry(str(id)))
+		return
 \t\treturn
 \tif _quick_tab == "recent":
 \t\tfor id in GrowLibraryDB.get_recent():
@@ -177,17 +177,6 @@ func _refresh_results() -> void:
 \t# categories / search
 \t_run_search()
 
-func _bookmark_ids() -> Array:
-\tvar out: Array = []
-\tvar ud_path := "user://library_user_data.json"
-\t# use db
-\t# GrowLibraryDB has no list_bookmarks; read via is_bookmarked over all entries
-\tfor e in GrowLibraryDB.all_entries():
-\t\tvar id := str(e.get("id", ""))
-\t\tif GrowLibraryDB.is_bookmarked(id):
-\t\t\tout.append(id)
-\treturn out
-
 func _run_search() -> void:
 \tif _quick_tab == "calculators":
 \t\treturn
@@ -197,10 +186,10 @@ func _run_search() -> void:
 \tfilters["category"] = _selected_category if _quick_tab == "categories" and _selected_category != "" else ""
 \tfilters["bookmarked_only"] = bool(_filters.get("bookmarked_only", false))
 \tvar location := {}
-\tif Engine.has_singleton("Grow"):
-\t\tvar g = Engine.get_singleton("Grow")
-\t\tif g != null and g.get("project") is Dictionary:
-\t\t\tlocation = (g.get("project") as Dictionary).get("location", {})
+	if get_tree() != null and get_tree().root.get_node_or_null("Grow") != null:
+		var g = get_tree().root.get_node_or_null("Grow")
+		if g.get("project") is Dictionary:
+			location = (g.get("project") as Dictionary).get("location", {})
 \tfilters["location"] = location
 \tvar results: Array
 \tif _quick_tab == "symptoms" and q != "":
@@ -253,23 +242,14 @@ func _show_entry(id: String) -> void:
 \tvar e := GrowLibraryDB.get_entry(id)
 \tif e.is_empty():
 \t\treturn
-\t# history
-\tif _history_idx >= 0 and _history_idx < _history.size() and _history[_history_idx] != id:
-\t\t# trim forward
-\t\twhile _history.size() > _history_idx + 1:
-\t\t\t_history.pop_back()
-\t\t_history.append(id)
-\t\t_history_idx = _history.size() - 1
-\telif _history.is_empty():
-\t\t_history.append(id)
-\t\t_history_idx = 0
-\telse:
-\t\t# if navigating via back/forward handled separately; default push
-\t\tif _history_idx == _history.size() - 1:
-\t\t\t_history.append(id)
-\t\t\t_history_idx = _history.size() - 1
-\t\telse:
-\t\t\t_history[_history_idx] = id
+	# history (skip push when navigating back/forward)
+	if not _navigating:
+		if _history.is_empty() or _history.back() != id:
+			# trim forward
+			while _history.size() > _history_idx + 1 and _history_idx >= 0:
+				_history.pop_back()
+			_history.append(id)
+			_history_idx = _history.size() - 1
 \tGrowLibraryDB.recently_viewed(id)
 \t_selected_entry_id = id
 \t_render_article(e)
@@ -370,13 +350,7 @@ func _render_article(e: Dictionary) -> void:
 \t\t_article_box.add_child(UIKit.section_label("Linked crops", UIKit.C_LILAC_DARK))
 \t\tvar prow := UIKit.hbox(4)
 \t\t_article_box.add_child(prow)
-\t\tfor pid in plants:
-\t\t\tvar b := UIKit.compact_button(str(pid), false, false, 0, 10)
-\t\t\tb.pressed.connect(func() -> void:
-\t\t\t\t# jump to almanac/plant? just toast
-\t\t\t\tGrow.show_toast("info", "Plant: " + str(pid))
-\t\t\t)
-\t\t\tprow.add_child(b)
+\t\tfor pid in plants:\n\t\t\tvar b := UIKit.compact_button(str(pid), false, false, 0, 10)\n\t\t\tb.pressed.connect(func() -> void:\n\t\t\t\tGrow.open_library_search(str(pid))\n\t\t\t)\n\t\t\tprow.add_child(b)\n\t\t\tprow.add_child(b)
 \t# sources
 \tvar sources: Array = e.get("sources", [])
 \tif not sources.is_empty():
@@ -400,12 +374,7 @@ func _render_article(e: Dictionary) -> void:
 \tnav.add_child(back)
 \tnav.add_child(fwd)
 \t# log in journal button
-\tvar logbtn := UIKit.compact_button("Log in Journal", false, false, 120, 10)
-\tlogbtn.pressed.connect(func() -> void:
-\t\tGrow.show_toast("info", "Open Journal to log a note referencing " + id)
-\t)
-\tnav.add_child(logbtn)
-
+\tvar logbtn := UIKit.compact_button("Log in Journal", false, false, 120, 10)\n\tlogbtn.pressed.connect(func() -> void:\n\t\tvar entry := {"category": "observation", "notes": "Reference: " + str(e.get("title", id)) + " (" + id + ")", "date_iso": GrowDates.today_iso(), "bed_id": "", "planting_id": "", "plant_id": "", "harvest_weight_g": null, "germination_pct": null, "photo_paths": [], "weather_snapshot": {}}\n\t\tvar r := Grow.add_journal_entry(entry)\n\t\tif bool(r.get("ok", false)):\n\t\t\tGrow.show_toast("success", "Reference logged in Journal.")\n\t\t\tGrow.set_screen("journal")\n\t\telse:\n\t\t\tGrow.show_toast("error", str(r.get("message", "Could not log.")))\n\t)\n\tnav.add_child(logbtn)\n\tvar pinbtn := UIKit.compact_button("Pin to active bed", false, false, 130, 10)\n\tpinbtn.pressed.connect(func() -> void:\n\t\tvar bed_id := str(Grow.selected_id) if str(Grow.selected_kind) == "bed" else ""\n\t\tif bed_id == "":\n\t\t\tGrow.show_toast("warning", "Select a bed first.")\n\t\t\treturn\n\t\tGrowLibraryDB.pin_to_bed(id, bed_id)\n\t\tGrow.show_toast("success", "Pinned to active bed.")\n\t)\n\tnav.add_child(pinbtn)\n\tvar askbtn := UIKit.compact_button("Ask AI", false, false, 80, 10)\n\taskbtn.pressed.connect(func() -> void:\n\t\tGrow.set_screen("today")\n\t\tGrow.show_toast("info", "Open the AI drawer and ask about: " + str(e.get("title", id)))\n\t)\n\tnav.add_child(askbtn)\n
 func _render_table(parent: Control, tbl: Dictionary) -> void:
 \tvar headers: Array = tbl.get("headers", [])
 \tvar rows: Array = tbl.get("rows", [])

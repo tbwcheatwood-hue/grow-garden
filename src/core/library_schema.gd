@@ -31,8 +31,9 @@ static func validate_entry(e: Dictionary) -> String:
 	var tier := str(e.get("evidence_tier", "extension_research"))
 	if tier != "" and not EVIDENCE_TIERS.has(tier):
 		return "unknown evidence_tier '%s'" % tier
-	for s in e.get("usda_zones", []):
-		pass
+	for z in e.get("usda_zones", []):
+		if not (z is String):
+			return "usda_zones entries must be strings"
 	for sc in e.get("scale", []):
 		if not SCALES.has(str(sc)):
 			return "unknown scale '%s'" % str(sc)

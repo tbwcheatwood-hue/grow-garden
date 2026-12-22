@@ -177,15 +177,8 @@ static func _build_index() -> void:
 	_index_built = true
 
 static func _usda_zone(location: Dictionary) -> String:
-	var loc := location
-	if loc.is_empty():
-		# try Grow autoload
-		if Engine.has_singleton("Grow"):
-			var g = Engine.get_singleton("Grow")
-			if g != null and g.get("project") is Dictionary:
-				loc = (g.get("project") as Dictionary).get("location", {})
-	if loc is Dictionary:
-		return str(loc.get("usda_zone", ""))
+	if location is Dictionary:
+		return str(location.get("usda_zone", ""))
 	return ""
 
 static func search(query: String, filters: Dictionary = {}) -> Array:
@@ -341,6 +334,10 @@ static func _save_user() -> void:
 static func is_bookmarked(id: String) -> bool:
 	_load_user()
 	return (_user_data.get("bookmarks", []) as Array).has(id)
+
+static func list_bookmarks() -> Array:
+	_load_user()
+	return (_user_data.get("bookmarks", []) as Array).duplicate(true)
 
 static func set_bookmark(id: String, value: bool) -> void:
 	_load_user()

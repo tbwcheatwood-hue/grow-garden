@@ -133,7 +133,11 @@ func _generate_briefing(label: Label, cache_key: String, cache_path: String, wea
 		return
 	var snap := GrowAIContext.build_snapshot(Grow.project, Grow.pack, Grow.region, weather, [], Grow.project.get("journal_entries", []), cfg)
 	var sp := JSON.stringify(snap)
-	var messages := [{"role": "system", "content": "You are a garden assistant. Give a 3-sentence game plan for today."}, {"role": "user", "content": sp}]
+	var libctx := GrowAIContext.library_context("garden tasks today", 3, 800)
+	var sys := "You are a garden assistant. Give a 3-sentence game plan for today."
+	if libctx != "":
+		sys += "\nReference:\n" + libctx
+	var messages := [{"role": "system", "content": sys}, {"role": "user", "content": sp}]
 	var res = await svc.request_structured_json("briefing", {"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}, messages)
 	var text := ""
 	if bool(res.get("ok", false)) and res.get("data") is Dictionary:
