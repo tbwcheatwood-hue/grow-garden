@@ -98,6 +98,19 @@ static func load_pack() -> Dictionary:
 static func load_region() -> Dictionary:
 	return _read_json(REGION_FIXTURE_PATH, {"region_id": GrowSchema.REGION_ID, "label": "Dallas, Georgia, US (Paulding County)", "sources": [], "freeze_normals": {}})
 
+static func is_warm_zone(region: Dictionary) -> bool:
+	var zone := str(region.get("hardiness_zone", region.get("usda_zone", "")))
+	var digits := ""
+	for ch in zone:
+		if ch.is_valid_int():
+			digits += ch
+		else:
+			break
+	if digits == "":
+		return false
+	var num := int(digits)
+	return num >= 7 and num <= 10
+
 static func baseline_freeze_dates(project: Dictionary, region: Dictionary, year: int) -> Dictionary:
 	var loc: Dictionary = project.get("location", {})
 	# New location schema: explicit frost dates on the location object.
@@ -419,6 +432,13 @@ static func build_schedule(project: Dictionary, pack: Dictionary, year: int) -> 
 			var task := _schedule_one(project, pack, region, inst, plant, kind, use_year, state, used_ids, successions)
 			if not task.is_empty():
 				schedule.append(task)
+	schedule = _dedup_schedule(schedule)
+	# Warm-zone (USDA 7-10) dual season: add qualifying fall planting windows.
+	var region_for_zone: Dictionary = load_region()
+	if is_warm_zone(region_for_zone):
+		var fall_tasks := fall_planting_tasks(project, pack, year)
+		for ft in fall_tasks:
+			schedule.append(ft)
 	schedule = _dedup_schedule(schedule)
 	return schedule
 
@@ -1239,3 +1259,66 @@ static func compare_plan_vs_observed(project: Dictionary, pack: Dictionary, year
 		"detail": "No cause is inferred; bloom timing varies by site, weather, and care. Models bloom from pack rules; plantings are assumed to start in the instance planted_year. Per-plant average offset is " + str(avg) + " days."
 	})
 	return {"ready": true, "findings": findings, "limitations": "Bloom ranges are regional estimates, not site-specific; sample is small."}
+
+static func fall_planting_tasks(project: Dictionary, pack: Dictionary, year: int) -> Array:
+	var out: Array = []
+	var region: Dictionary = load_region()
+	if not is_warm_zone(region):
+		return out
+	var baseline: Dictionary = baseline_freeze_dates(project, region, year)
+	var fall_freeze: String = str(baseline.get("fall", ""))
+	if fall_freeze == "":
+		return out
+	for inst in project.get("plant_instances", []):
+		var pid: String = str(inst.get("plant_id", ""))
+		var plant := GrowSchema.find_plant_def(pack, pid)
+		if plant.is_empty():
+			continue
+		for kind in ["direct_sow", "transplant"]:
+			var rule := _rule(plant, kind)
+			if rule.is_empty():
+				continue
+			if str(rule.get("anchor", "")) != "last_spring_freeze":
+				continue
+			var start_off := _num(rule.get("start_offset_days", 0))
+			var end_off := _num(rule.get("end_offset_days", 0))
+			var f_start := GrowDates.add_days(fall_freeze, -end_off)
+			var f_end := GrowDates.add_days(fall_freeze, -start_off)
+			if f_start == "" or f_end == "":
+				continue
+			if GrowDates.date_to_ordinal(f_end) < GrowDates.date_to_ordinal(f_start):
+				continue
+			var inst_id: String = str(inst.get("id", ""))
+			var id: String = "task:" + inst_id + ":" + kind + ":" + str(year) + ":" + str(rule.get("id", "")) + ":fall"
+			var task := {
+				"id": id,
+				"kind": kind,
+				"plant_instance_id": inst_id,
+				"plant_id": pid,
+				"bed_id": str(inst.get("bed_id", "")),
+				"title": _task_title(kind, plant, inst, project) + " (fall)",
+				"what": _task_what(kind, plant, rule),
+				"where": _task_where(inst, project),
+				"why": str(rule.get("why", "")) if rule.get("why") != null else "",
+				"suggested_start": f_start,
+				"suggested_end": f_end,
+				"chosen_start": f_start,
+				"chosen_end": f_end,
+				"actual_date": null,
+				"status": "open",
+				"window_kind": "suggested",
+				"user_edited": false,
+				"timing_basis": str(rule.get("timing_basis", "")),
+				"rule_id": str(rule.get("id", "")),
+				"evidence_kind": "growing_guide",
+				"evidence_label": "Growing guide",
+				"provenance": [],
+				"confidence": "medium",
+				"limitations": "Fall planting window derived for warm zone " + str(region.get("hardiness_zone", "")) + ".",
+				"editable": true,
+				"is_watch": false,
+				"anchor": "first_fall_freeze",
+				"season": "fall",
+			}
+			out.append(task)
+	return out
