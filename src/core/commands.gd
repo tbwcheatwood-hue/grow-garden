@@ -59,6 +59,24 @@ static func _apply_one(p: Dictionary, cmd: Dictionary) -> bool:
 			return _remove_plant_instance(p, str(cmd.get("id", "")))
 		"set_location":
 			return _set_location(p, cmd.get("location", {}))
+		"add_journal_entry":
+			return _add_journal_entry(p, cmd.get("entry", {}))
+		"update_journal_entry":
+			return _update_journal_entry(p, str(cmd.get("id", "")), cmd.get("patch", {}))
+		"delete_journal_entry":
+			return _delete_journal_entry(p, str(cmd.get("id", "")))
+		"add_seed_vault_item":
+			return _add_seed_vault_item(p, cmd.get("item", {}))
+		"add_custom_plant":
+			return _add_custom_plant(p, cmd.get("plant", {}))
+		"add_season_history":
+			return _add_season_history(p, cmd.get("record", {}))
+		"set_worklist_state":
+			return _set_worklist_state(p, cmd.get("state", {}))
+		"set_plan_environment":
+			return _set_plan_environment(p, cmd.get("env", {}))
+		"set_theme":
+			return _set_theme(p, str(cmd.get("theme_id", "")))
 		_:
 			return false
 
@@ -354,3 +372,184 @@ static func _finite_or_str(v) -> bool:
 	if typeof(v) == TYPE_STRING:
 		return str(v).is_valid_float()
 	return _finite(v)
+
+# --------------------------------------------------------------------------- 
+# Foundation (schema 3) commands
+# ---------------------------------------------------------------------------
+
+static func _add_journal_entry(p: Dictionary, raw) -> bool:
+	if not (raw is Dictionary):
+		return false
+	var e: Dictionary = raw.duplicate(true)
+	if str(e.get("id", "")) == "":
+		e["id"] = GrowSchema.new_id("je")
+	e["id"] = str(e["id"])
+	for je in p.get("journal_entries", []):
+		if str(je.get("id", "")) == e["id"]:
+			return false
+	if not (p.get("journal_entries") is Array):
+		p["journal_entries"] = []
+	if str(e.get("category", "")) == "" or not GrowSchema.JOURNAL_CATEGORIES.has(str(e.get("category", ""))):
+		e["category"] = "observation"
+	if not e.has("date_iso"):
+		e["date_iso"] = GrowDates.today_iso()
+	if not (e.get("photo_paths") is Array):
+		e["photo_paths"] = []
+	if not (e.get("weather_snapshot") is Dictionary):
+		e["weather_snapshot"] = {}
+	if not e.has("notes"):
+		e["notes"] = ""
+	if not e.has("harvest_weight_g"):
+		e["harvest_weight_g"] = null
+	if not e.has("germination_pct"):
+		e["germination_pct"] = null
+	if not e.has("bed_id"):
+		e["bed_id"] = ""
+	if not e.has("planting_id"):
+		e["planting_id"] = ""
+	p["journal_entries"].append(e)
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _update_journal_entry(p: Dictionary, id: String, patch) -> bool:
+	if id == "" or not (patch is Dictionary):
+		return false
+	if not (p.get("journal_entries") is Array):
+		return false
+	for je in p["journal_entries"]:
+		if str(je.get("id", "")) == id:
+			for k in patch.keys():
+				je[k] = patch[k]
+			je["updated_at"] = _now() if je.has("updated_at") else je.get("updated_at", _now())
+			p["meta"]["updated_at"] = _now()
+			return true
+	return false
+
+static func _delete_journal_entry(p: Dictionary, id: String) -> bool:
+	if id == "":
+		return false
+	if not (p.get("journal_entries") is Array):
+		return false
+	var kept: Array = []
+	var found := false
+	for je in p["journal_entries"]:
+		if str(je.get("id", "")) == id:
+			found = true
+		else:
+			kept.append(je)
+	if not found:
+		return false
+	p["journal_entries"] = kept
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _add_seed_vault_item(p: Dictionary, raw) -> bool:
+	if not (raw is Dictionary):
+		return false
+	var item: Dictionary = raw.duplicate(true)
+	if str(item.get("id", "")) == "":
+		item["id"] = GrowSchema.new_id("sv")
+	item["id"] = str(item["id"])
+	if not (p.get("seed_vault") is Array):
+		p["seed_vault"] = []
+	for sv in p["seed_vault"]:
+		if str(sv.get("id", "")) == item["id"]:
+			return false
+	if str(item.get("plant_id", "")) == "":
+		return false
+	if not item.has("cultivar_name"):
+		item["cultivar_name"] = ""
+	if not item.has("brand"):
+		item["brand"] = ""
+	if not _is_num(item.get("pack_year")):
+		item["pack_year"] = int(GrowDates.parse_date(GrowDates.today_iso())["year"])
+	if not _is_num(item.get("quantity_remaining")):
+		item["quantity_remaining"] = 0
+	if not item.has("unit"):
+		item["unit"] = "count"
+	if not item.has("viability_override_pct"):
+		item["viability_override_pct"] = null
+	if not item.has("notes"):
+		item["notes"] = ""
+	p["seed_vault"].append(item)
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _add_custom_plant(p: Dictionary, raw) -> bool:
+	if not (raw is Dictionary):
+		return false
+	var plant: Dictionary = raw.duplicate(true)
+	if str(plant.get("id", "")) == "":
+		plant["id"] = GrowSchema.new_id("plant")
+	plant["id"] = str(plant["id"])
+	if not (p.get("custom_plants") is Array):
+		p["custom_plants"] = []
+	for cp in p["custom_plants"]:
+		if str(cp.get("id", "")) == plant["id"]:
+			return false
+	if str(plant.get("common_name", "")) == "":
+		return false
+	p["custom_plants"].append(plant)
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _add_season_history(p: Dictionary, raw) -> bool:
+	if not (raw is Dictionary):
+		return false
+	var rec: Dictionary = raw.duplicate(true)
+	if not (p.get("season_history") is Array):
+		p["season_history"] = []
+	for key in ["year", "bed_id", "plant_id", "botanical_family", "planted_start", "planted_end"]:
+		if not rec.has(key):
+			rec[key] = null
+	p["season_history"].append(rec)
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _set_worklist_state(p: Dictionary, raw) -> bool:
+	if not (raw is Dictionary):
+		return false
+	var st: Dictionary = raw.duplicate(true)
+	if not (st.get("completed_ids") is Dictionary):
+		st["completed_ids"] = {}
+	if not (st.get("snoozed_until") is Dictionary):
+		st["snoozed_until"] = {}
+	if not (st.get("custom_tasks") is Array):
+		st["custom_tasks"] = []
+	if not (p.get("worklist_state") is Dictionary):
+		p["worklist_state"] = {}
+	for k in st.keys():
+		p["worklist_state"][k] = st[k]
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _set_plan_environment(p: Dictionary, raw) -> bool:
+	if not (raw is Dictionary):
+		return false
+	var env: Dictionary = raw.duplicate(true)
+	if not (p.get("plan_environment") is Dictionary):
+		p["plan_environment"] = {}
+	for k in env.keys():
+		p["plan_environment"][k] = env[k]
+	if not p["plan_environment"].has("north_angle_deg"):
+		p["plan_environment"]["north_angle_deg"] = 0.0
+	if not (p["plan_environment"].get("shade_obstacles") is Array):
+		p["plan_environment"]["shade_obstacles"] = []
+	if not (p["plan_environment"].get("drip_zones") is Array):
+		p["plan_environment"]["drip_zones"] = []
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _set_theme(p: Dictionary, theme_id: String) -> bool:
+	if not GrowSchema.THEME_IDS.has(theme_id):
+		return false
+	if not (p.get("preferences") is Dictionary):
+		p["preferences"] = {}
+	p["preferences"]["theme_id"] = theme_id
+	if not (p.get("preferences") is Dictionary):
+		pass
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _is_num(v) -> bool:
+	return typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT

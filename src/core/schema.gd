@@ -6,12 +6,15 @@ class_name GrowSchema
 const BRAND := "G.R.O.W."
 const SUBTITLE := "Garden Resource and Organization Workspace"
 const SLUG := "grow-garden"
-const APP_VERSION := "0.1.0"
-const SCHEMA_VERSION := 2
+const APP_VERSION := "0.2.0"
+const SCHEMA_VERSION := 3
 const REGION_ID := "dallas_ga"
 
 const TASK_KINDS := ["start_indoors", "harden_off", "transplant", "direct_sow", "succession_sow", "harvest", "care", "bloom"]
 const OBSERVATION_KINDS := ["sow", "transplant", "first_bloom", "harvest", "frost", "soil", "note"]
+const JOURNAL_CATEGORIES := ["observation", "harvest", "germination", "pest_disease", "amendment"]
+const THEME_IDS := ["dark", "daylight"]
+const SEED_UNITS := ["count", "g", "oz", "lb", "kg"]
 const EVIDENCE_KINDS := ["forecast", "historical_estimate", "growing_guide", "user_plan", "observation", "model"]
 const HARDSCAPE_TYPES := ["path", "patio", "fence", "trellis"]
 const BED_KINDS := ["raised_bed", "border", "ground_bed"]
@@ -95,6 +98,13 @@ static func new_project(project_name: String = "Untitled garden") -> Dictionary:
 		"task_states": {},
 		"observations": [],
 		"photos": [],
+		"journal_entries": [],
+		"seed_vault": [],
+		"custom_plants": [],
+		"season_history": [],
+		"worklist_state": {"completed_ids": {}, "snoozed_until": {}, "custom_tasks": []},
+		"plan_environment": {"north_angle_deg": 0.0, "shade_obstacles": [], "drip_zones": []},
+		"preferences": {"theme_id": "dark", "units": "imperial"},
 		"weather_cache": null,
 		"provenance": [],
 		"settings": {"sun_shade_modeled_only": true, "offsite_objects": "not modeled"},
@@ -151,6 +161,30 @@ static func find_photo(project: Dictionary, id: String) -> Dictionary:
 		if str(photo.get("id", "")) == id:
 			return photo
 	return {}
+
+static func find_journal_entry(project: Dictionary, id: String) -> Dictionary:
+	for je in project.get("journal_entries", []):
+		if str(je.get("id", "")) == id:
+			return je
+	return {}
+
+static func find_seed_vault_item(project: Dictionary, id: String) -> Dictionary:
+	for sv in project.get("seed_vault", []):
+		if str(sv.get("id", "")) == id:
+			return sv
+	return {}
+
+static func find_custom_plant(project: Dictionary, id: String) -> Dictionary:
+	for cp in project.get("custom_plants", []):
+		if str(cp.get("id", "")) == id:
+			return cp
+	return {}
+
+static func find_custom_plant_in_pack(project: Dictionary, pack: Dictionary, id: String) -> Dictionary:
+	var cp := find_custom_plant(project, id)
+	if not cp.is_empty():
+		return cp
+	return GrowSchema.find_plant_def(pack, id)
 
 static func find_plant_def(pack: Dictionary, plant_id: String) -> Dictionary:
 	for plant in pack.get("plants", []):

@@ -11,6 +11,12 @@ signal prefs_changed
 signal toast_requested(kind: String, text: String)
 signal preview_changed
 signal location_changed(location: Dictionary)
+signal journal_changed
+signal seed_vault_changed
+signal custom_plants_changed
+signal worklist_changed
+signal plan_environment_changed
+signal theme_changed
 
 const SAMPLE_RES_PATH := "res://projects/sample-backyard.grow.json"
 const SAMPLE_COPY_PATH := "user://projects/sample-backyard.grow.json"
@@ -392,6 +398,61 @@ func set_location(location: Dictionary) -> Dictionary:
 		region = project.get("region", region).duplicate(true) if project.get("region") is Dictionary else region
 		location_changed.emit(loc)
 		project_changed.emit("location")
+	return res
+
+func add_journal_entry(entry: Dictionary) -> Dictionary:
+	var res := execute([{"op": "add_journal_entry", "entry": entry.duplicate(true)}], "Add journal entry")
+	if bool(res.get("ok", false)):
+		journal_changed.emit()
+	return res
+
+func update_journal_entry(id: String, patch: Dictionary) -> Dictionary:
+	var res := execute([{"op": "update_journal_entry", "id": id, "patch": patch.duplicate(true)}], "Update journal entry")
+	if bool(res.get("ok", false)):
+		journal_changed.emit()
+	return res
+
+func delete_journal_entry(id: String) -> Dictionary:
+	var res := execute([{"op": "delete_journal_entry", "id": id}], "Delete journal entry")
+	if bool(res.get("ok", false)):
+		journal_changed.emit()
+	return res
+
+func add_seed_vault_item(item: Dictionary) -> Dictionary:
+	var res := execute([{"op": "add_seed_vault_item", "item": item.duplicate(true)}], "Add seed vault item")
+	if bool(res.get("ok", false)):
+		seed_vault_changed.emit()
+	return res
+
+func add_custom_plant(plant: Dictionary) -> Dictionary:
+	var res := execute([{"op": "add_custom_plant", "plant": plant.duplicate(true)}], "Add custom plant")
+	if bool(res.get("ok", false)):
+		custom_plants_changed.emit()
+	return res
+
+func add_season_history(record: Dictionary) -> Dictionary:
+	var res := execute([{"op": "add_season_history", "record": record.duplicate(true)}], "Add season history")
+	return res
+
+func set_worklist_state(state: Dictionary) -> Dictionary:
+	var res := execute([{"op": "set_worklist_state", "state": state.duplicate(true)}], "Update worklist state")
+	if bool(res.get("ok", false)):
+		worklist_changed.emit()
+	return res
+
+func set_plan_environment(env: Dictionary) -> Dictionary:
+	var res := execute([{"op": "set_plan_environment", "env": env.duplicate(true)}], "Update plan environment")
+	if bool(res.get("ok", false)):
+		plan_environment_changed.emit()
+	return res
+
+func set_theme(theme_id: String) -> Dictionary:
+	var res := execute([{"op": "set_theme", "theme_id": theme_id}], "Set theme")
+	if bool(res.get("ok", false)):
+		theme_changed.emit()
+		prefs["theme_id"] = theme_id
+		_save_prefs()
+		prefs_changed.emit()
 	return res
 
 func set_pref(key: String, value) -> void:

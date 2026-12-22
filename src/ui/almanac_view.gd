@@ -1543,7 +1543,7 @@ class AlmanacCanvas extends Control:
 					var right := 14.0
 					var days_year := 366 if GrowDates.is_leap_year(year) else 365
 					var frac := clampf((pos.x - left) / maxf(1.0, size.x - left - right), 0.0, 0.9999)
-					var doy := int(frac * float(days_year)) + 1
+					var doy: int = int(frac * float(days_year)) + 1
 					var first_doy := GrowDates.day_of_year(GrowDates.make_date(year, m, 1))
 					var last_doy := first_doy + GrowDates.days_in_month(year, m) - 1
 					var clamped := clampi(doy, first_doy, last_doy)

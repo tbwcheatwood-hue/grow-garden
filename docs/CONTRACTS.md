@@ -316,3 +316,21 @@ App palette and helpers: use `GrowUIKit` (`src/ui/uikit.gd`): `C_INK`, `C_INK_SO
 - **Agent 7 (QA & packaging, later):** `tests/test_integration.gd`, `tests/fixtures/integration_*.json`, `scripts/qa_*`, `packaging/linux/desktop` validation tooling. Does not edit app source; reports defects to the lead.
 
 Tests are `RefCounted` scripts with `func run(report: Callable) -> void`, calling `report.call("name", condition, "detail")`. Run all with `scripts/smoke_test.sh`.
+
+## 9. Schema 3 additions (foundation)
+
+New top-level fields on GardenProject (all default safely on migration from v1/v2):
+
+- `journal_entries[]`: `{id, date_iso, bed_id, planting_id, category, notes, harvest_weight_g, germination_pct, photo_paths[], weather_snapshot{}}`. `category` in `observation|harvest|germination|pest_disease|amendment`.
+- `seed_vault[]`: `{id, plant_id, cultivar_name, brand, pack_year, quantity_remaining, unit, viability_override_pct, notes}`.
+- `custom_plants[]`: full plant profile objects matching the catalog schema.
+- `season_history[]`: `{year, bed_id, plant_id, botanical_family, planted_start, planted_end}` for 3-year rotation tracking.
+- `worklist_state{}`: `{completed_ids{}, snoozed_until{}, custom_tasks[]}`.
+- `plan_environment{}`: `{north_angle_deg, shade_obstacles[{id,label,type,polygon_ft,height_ft}], drip_zones[{id,name,emitter_gph,emitter_count,bed_ids[]}]}`.
+- `preferences{}`: `{theme_id (dark|daylight), units (imperial|metric)}`.
+
+Store signals added: `journal_changed`, `seed_vault_changed`, `custom_plants_changed`, `worklist_changed`, `plan_environment_changed`, `theme_changed`.
+
+Commands added: `add_journal_entry`, `update_journal_entry`, `delete_journal_entry`, `add_seed_vault_item`, `add_custom_plant`, `add_season_history`, `set_worklist_state`, `set_plan_environment`, `set_theme`.
+
+Atomic save semantics (temp → flush → read-back → rename with .bak) are unchanged. Schema 3 files validate; schema 1/2 migrate in memory with defaults; unknown fields are preserved.

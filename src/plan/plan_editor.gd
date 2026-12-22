@@ -67,6 +67,12 @@ var _pan_mouse_start := Vector2.ZERO
 var _pan_start := Vector2.ZERO
 var _hover_id := ""
 var _remove_armed_until := 0
+# 4D / overlay state (Wave 2)
+var _scrub_date := ""
+var _show_overlays := false
+var _show_sun := false
+var _show_square_foot := false
+var _timeline_panel: PanelContainer
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
@@ -299,6 +305,48 @@ func _build_overlays() -> void:
 	var note := UIKit.wrapped_label("Shade covers modeled objects only. Off-site trees, buildings and clouds are not modeled. Afternoon sun enters from the south-west.", 10, UIKit.C_DARK_TEXT_SOFT, "regular", 252.0)
 	lv.add_child(note)
 
+	# 4D timeline scrubber + overlay toggles.
+	_timeline_panel = UIKit.panel(Color(0.06, 0.10, 0.08, 0.94), 12, Color(1, 1, 1, 0.13), 1, 8, 6)
+	_timeline_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_timeline_panel)
+	var trow := UIKit.hbox(6)
+	_timeline_panel.add_child(trow)
+	trow.add_child(UIKit.label("Timeline", 10, UIKit.C_AMBER, "bold"))
+	var slider := HSlider.new()
+	slider.min_value = 1
+	slider.max_value = 52
+	slider.value = 20
+	slider.custom_minimum_size.x = 220
+	slider.value_changed.connect(func(v: float) -> void:
+		var week := int(v)
+		var year := int(Grow.project.get("planning_year", 2027))
+		var day := (week - 1) * 7 + 1
+		if day > 365:
+			day = 365
+		_scrub_date = GrowDates.from_ordinal(GrowDates.to_ordinal(year, 1, 1) + day - 1)
+		queue_redraw()
+	)
+	trow.add_child(slider)
+	var today_btn := UIKit.compact_button("Today", false, true, 60, 10)
+	today_btn.pressed.connect(func() -> void:
+		_scrub_date = Grow.today
+		queue_redraw()
+	)
+	trow.add_child(today_btn)
+	for key in ["overlays", "sun", "sqft"]:
+		var b := UIKit.compact_button(key.capitalize(), false, true, 78, 10)
+		b.toggle_mode = true
+		b.toggled.connect(func(on: bool) -> void:
+			if key == "overlays":
+				_show_overlays = on
+			elif key == "sun":
+				_show_sun = on
+			else:
+				_show_square_foot = on
+			queue_redraw()
+		)
+		trow.add_child(b)
+
 	_conflict_panel = UIKit.panel(Color(0.20, 0.14, 0.07, 0.95), 12, Color(0.86, 0.62, 0.28, 0.55), 1, 14, 10)
 	_conflict_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_conflict_panel.visible = false
@@ -337,6 +385,9 @@ func _layout_overlays() -> void:
 	_legend.position = Vector2(18, maxf(80.0, size.y - _legend.size.y - 16.0))
 	_conflict_panel.reset_size()
 	_conflict_panel.position = Vector2(maxf(18.0, size.x - _conflict_panel.size.x - 18.0), maxf(80.0, size.y - _conflict_panel.size.y - 16.0))
+	if _timeline_panel != null:
+		_timeline_panel.reset_size()
+		_timeline_panel.position = Vector2(18, size.y - _timeline_panel.size.y - 16.0)
 
 func _update_overlay_text() -> void:
 	if _selection_label == null:

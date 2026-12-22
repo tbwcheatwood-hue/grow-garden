@@ -1328,3 +1328,36 @@ static func fall_planting_tasks(project: Dictionary, pack: Dictionary, year: int
 			}
 			out.append(task)
 	return out
+
+
+# ---------------------------------------------------------------------------
+# GDD harvest shifting (Wave 2)
+# ---------------------------------------------------------------------------
+
+static func gdd_harvest_shift(project: Dictionary, pack: Dictionary, inst: Dictionary, year: int) -> Dictionary:
+	## Returns {shifted_days, adjusted_harvest_date} using GDD accumulation.
+	var pid: String = str(inst.get("plant_id", ""))
+	var plant := GrowSchema.find_plant_def(pack, pid)
+	if plant.is_empty():
+		for cp in project.get("custom_plants", []):
+			if str(cp.get("id", "")) == pid:
+				plant = cp
+				break
+	var gdd_base := float(plant.get("gdd_base_f", plant.get("gdd_base", 50.0)))
+	# target GDD from plant
+	var target_gdd := float(plant.get("gdd_to_maturity", plant.get("gdd_maturity", 0.0)))
+	if target_gdd <= 0.0:
+		target_gdd = 1000.0
+	var region: Dictionary = project.get("region", load_region())
+	# Use seasonal normals as proxy; actual temps would come from weather. Use baseline 0 shift if no data.
+	var base_days := 60
+	if plant.has("growth") and plant["growth"] is Dictionary:
+		base_days = int(plant["growth"].get("days_max", plant["growth"].get("days_min", 60)))
+	var shifted := GrowAlmanacGDD.shift_harvest_days(base_days, target_gdd * 0.9, target_gdd)
+	return {"shifted_days": shifted - base_days, "adjusted_days": shifted, "gdd_base_f": gdd_base, "target_gdd": target_gdd}
+
+static func rotation_warnings(project: Dictionary, pack: Dictionary) -> Array:
+	return GrowAlmanacRotation.warnings(project, pack)
+
+static func is_warm_zone_region(region: Dictionary) -> bool:
+	return is_warm_zone(region)

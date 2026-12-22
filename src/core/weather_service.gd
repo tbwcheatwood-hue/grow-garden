@@ -207,6 +207,36 @@ func _now_iso() -> String:
 # Internal: cache handling
 # ---------------------------------------------------------------------------
 
+func _to_float(v, fallback: float = 0.0) -> float:
+	if v is int or v is float:
+		return float(v)
+	if v is String and str(v).strip_edges().is_valid_float():
+		return float(str(v).strip_edges())
+	return fallback
+
+func _persist_agronomy_cache(loc: Dictionary, agr: Dictionary) -> void:
+	_ensure_weather_dir()
+	var path := "%s/agronomy_%s.json" % [WEATHER_DIR, _safe_key(loc)]
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"location_key": _loc_key(loc), "fetched_at": str(agr.get("fetched_at", "")), "agronomy": agr}, "  ") + "\n")
+		f.close()
+
+func _read_agronomy_cache(loc: Dictionary) -> Dictionary:
+	var path := "%s/agronomy_%s.json" % [WEATHER_DIR, _safe_key(loc)]
+	if not FileAccess.file_exists(path):
+		return {}
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
+	if not (parsed is Dictionary):
+		return {}
+	if parsed.get("agronomy", null) is Dictionary:
+		return parsed["agronomy"].duplicate(true)
+	return {}
+
 func _ensure_weather_dir() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(WEATHER_DIR))
 
@@ -440,48 +470,48 @@ func _get_json(url: String, timeout_sec: float = 8.0) -> Dictionary:
 func _fetch_open_meteo(loc: Dictionary) -> Dictionary:
 	var lat := float(loc.get("latitude", 0.0))
 	var lon := float(loc.get("longitude", 0.0))
-	var url := "%s?latitude=%.4f&longitude=%.4f&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7" % [OPEN_METEO_BASE, lat, lon]
+	var url := ("%s?latitude=%.4f&longitude=%.4f"
+		+ "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration"
+		+ "&hourly=soil_temperature_0cm,soil_temperature_6cm,soil_temperature_18cm,soil_moisture_0_to_1cm,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm,soil_moisture_27_to_81cm,vapour_pressure_deficit,relative_humidity_2m,precipitation,temperature_2m"
+		+ "&timezone=auto&forecast_days=7") % [OPEN_METEO_BASE, lat, lon]
 	var res: Dictionary = await _get_json(url, FORECAST_TIMEOUT_SEC)
 	if not bool(res.get("ok", false)):
 		return {"ok": false, "error": str(res.get("error", "Open-Meteo request failed."))}
 	var data = res.get("data", null)
 	if not (data is Dictionary):
 		return {"ok": false, "error": "Open-Meteo returned an unusable response."}
-	var daily: Dictionary = data.get("daily", {})
+	var agr: Dictionary = GrowWeather.parse_open_meteo_agronomy(data, str(res.get("text", "")), _now_iso())
+	# Build a basic snapshot periods from daily temps for weather display.
+	var daily: Dictionary = data.get("daily", {}) if data.get("daily", null) is Dictionary else {}
 	var times: Array = daily.get("time", [])
 	var tmax: Array = daily.get("temperature_2m_max", [])
 	var tmin: Array = daily.get("temperature_2m_min", [])
-	var pprob: Array = daily.get("precipitation_probability_max", [])
+	var prec: Array = daily.get("precipitation_sum", [])
 	var periods: Array = []
 	for i in times.size():
-		var hi_c := float(tmax[i]) if i < tmax.size() else 0.0
-		var lo_c := float(tmin[i]) if i < tmin.size() else 0.0
+		var hi_c := _to_float(tmax[i] if i < tmax.size() else 0.0, 0.0)
+		var lo_c := _to_float(tmin[i] if i < tmin.size() else 0.0, 0.0)
 		var hi_f := int(round(hi_c * 9.0 / 5.0 + 32.0))
 		var lo_f := int(round(lo_c * 9.0 / 5.0 + 32.0))
 		var pp: Variant = null
-		if i < pprob.size() and pprob[i] != null:
-			pp = int(pprob[i])
-		periods.append({
-			"number": i + 1, "name": str(times[i]), "start_time": str(times[i]) + "T06:00:00", "end_time": str(times[i]) + "T18:00:00",
-			"is_daytime": true, "temp_f": hi_f, "temp_unit": "F", "precip_prob_pct": pp,
-			"wind": "", "short_forecast": "", "detailed_forecast": "",
-		})
-		periods.append({
-			"number": i + 1, "name": str(times[i]) + " Night", "start_time": str(times[i]) + "T18:00:00", "end_time": str(times[i]) + "T06:00:00",
-			"is_daytime": false, "temp_f": lo_f, "temp_unit": "F", "precip_prob_pct": pp,
-			"wind": "", "short_forecast": "", "detailed_forecast": "",
-		})
+		if i < prec.size() and prec[i] != null:
+			pp = int(round(float(prec[i])))
+		periods.append({"number": i*2+1, "name": str(times[i]), "start_time": str(times[i]) + "T06:00:00", "end_time": str(times[i]) + "T18:00:00", "is_daytime": true, "temp_f": hi_f, "temp_unit": "F", "precip_prob_pct": pp, "wind": "", "short_forecast": "", "detailed_forecast": ""})
+		periods.append({"number": i*2+2, "name": str(times[i]) + " Night", "start_time": str(times[i]) + "T18:00:00", "end_time": str(times[i]) + "T06:00:00", "is_daytime": false, "temp_f": lo_f, "temp_unit": "F", "precip_prob_pct": pp, "wind": "", "short_forecast": "", "detailed_forecast": ""})
 	var fetched_at := _now_iso()
 	var snap := {
 		"state": "live", "source": "open-meteo", "is_live": true, "scenario": "live",
 		"label": "Open-Meteo forecast", "location_key": _loc_key(loc),
-		"fetched_at": fetched_at, "issued_at": fetched_at, "valid_from": str(times[0]) if times.size() > 0 else "",
-		"valid_until": str(times[times.size() - 1]) if times.size() > 0 else "",
+		"fetched_at": fetched_at, "issued_at": fetched_at,
+		"valid_from": str(times[0]) if times.size() > 0 else "",
+		"valid_until": str(times[times.size()-1]) if times.size() > 0 else "",
 		"age_minutes": 0, "stale_after_minutes": 120, "periods": periods,
-		"alerts": [], 		"min_low_f": (periods[1].get("temp_f", 0) if periods.size() > 1 else 0),
-		"next_frost": null, "units": "F", "error": "",
+		"alerts": [], "min_low_f": (periods[1].get("temp_f", 0) if periods.size() > 1 else 0),
+		"next_frost": null, "units": "F", "error": "", "agronomy": agr,
 		"provenance": {"kind": "forecast", "authority": "Open-Meteo", "url": url, "coverage": "point %.4f,%.4f" % [lat, lon], "issued_at": fetched_at, "fetched_at": fetched_at, "assumptions": ["Forecast, not an observation."]},
 	}
+	# Cache agronomy telemetry to user://
+	_persist_agronomy_cache(loc, agr)
 	return {"ok": true, "snapshot": snap, "error": ""}
 
 func _fetch_live(loc: Dictionary) -> Dictionary:

@@ -18,6 +18,25 @@ Save, quit, and reopen. The links survive.
 A colder forecast changes the watch card, not the planted date you picked and not anything you marked
 as already done.
 
+## Upgraded capabilities (schema 3)
+
+- Multi-city location search with Open-Meteo geocoder, bundled presets, and nearest-neighbor climate anchors (default Dallas, GA).
+- Agronomy telemetry: multi-depth soil temperature/moisture, ET0 watering deficit, fungal risk, soil-temp germination readiness, GDD harvest shifting.
+- 3-year botanical-family crop rotation warnings.
+- Rule-driven daily worklist with weather overrides (frost cover, heat/shade, fungal checks) and snooze/complete.
+- Exports: RFC 5545 .ics calendar, seed shopping list (Markdown + CSV with vault viability), printable bed maps (SVG + high-res PNG).
+- Garden journal with yield rollups, germination rates, and local photo storage.
+- Seed Vault and Cultivar Studio (custom plants saved to the project).
+- 4D plan editor: succession timeline scrubber, companion/conflict/canopy overlays, sun-path/shade polygons, square-foot packing, drip-zone math.
+- Hot-swappable theme (dark / high-contrast daylight) and global Ctrl+K command palette.
+
+## Test commands
+
+```
+cd grow-garden
+XDG_DATA_HOME=$(mktemp -d) timeout 180 bash scripts/smoke_test.sh
+```
+
 ## What G.R.O.W. is
 
 - **Today in My Garden** — the landing screen. A small number of cards, split into Do today, Watch

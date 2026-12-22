@@ -8,7 +8,7 @@ class_name GrowProjectIO
 ## - Schema 1 saves from older development builds are migrated in memory, the original file is
 ##   copied to <file>.pre-migration.bak before anything is written, and unknown fields are kept.
 
-const CURRENT_SCHEMA := 2
+const CURRENT_SCHEMA := 3
 
 # ---------------------------------------------------------------------------
 # Small value helpers (JSON numbers arrive as floats)
@@ -369,6 +369,35 @@ static func _normalize_v2(p: Dictionary) -> Dictionary:
 		out["task_states"] = {}
 	if not out.has("weather_cache"):
 		out["weather_cache"] = null
+	# Schema 3 collections.
+	for key in ["journal_entries", "seed_vault", "custom_plants", "season_history"]:
+		if not (out.get(key) is Array):
+			out[key] = []
+	if not (out.get("worklist_state") is Dictionary):
+		out["worklist_state"] = {"completed_ids": {}, "snoozed_until": {}, "custom_tasks": []}
+	else:
+		if not (out["worklist_state"].get("completed_ids") is Dictionary):
+			out["worklist_state"]["completed_ids"] = {}
+		if not (out["worklist_state"].get("snoozed_until") is Dictionary):
+			out["worklist_state"]["snoozed_until"] = {}
+		if not (out["worklist_state"].get("custom_tasks") is Array):
+			out["worklist_state"]["custom_tasks"] = []
+	if not (out.get("plan_environment") is Dictionary):
+		out["plan_environment"] = {"north_angle_deg": 0.0, "shade_obstacles": [], "drip_zones": []}
+	else:
+		if not out["plan_environment"].has("north_angle_deg"):
+			out["plan_environment"]["north_angle_deg"] = 0.0
+		if not (out["plan_environment"].get("shade_obstacles") is Array):
+			out["plan_environment"]["shade_obstacles"] = []
+		if not (out["plan_environment"].get("drip_zones") is Array):
+			out["plan_environment"]["drip_zones"] = []
+	if not (out.get("preferences") is Dictionary):
+		out["preferences"] = {"theme_id": "dark", "units": "imperial"}
+	else:
+		if not out["preferences"].has("theme_id"):
+			out["preferences"]["theme_id"] = "dark"
+		if not out["preferences"].has("units"):
+			out["preferences"]["units"] = str(out.get("units", "imperial"))
 	var now := _now()
 	if not out["meta"].has("created_at"):
 		out["meta"]["created_at"] = now

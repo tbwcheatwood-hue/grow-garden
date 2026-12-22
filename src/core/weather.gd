@@ -775,3 +775,169 @@ static func cold_watch(weather: Dictionary, today: String = "") -> Dictionary:
 
 	base["detail"] = "No frost, heat or official alert is flagged in the next 7 days of this snapshot."
 	return base
+
+
+# ---------------------------------------------------------------------------
+# Agronomy telemetry (Open-Meteo) helpers
+# ---------------------------------------------------------------------------
+
+static func parse_open_meteo_agronomy(data, raw_text: String = "", fetched_at: String = "") -> Dictionary:
+	## Parses an Open-Meteo forecast response containing soil temp/moisture, ET0, VPD, etc.
+	## Returns a normalized agronomy telemetry dictionary (empty on failure).
+	var out := {"ok": false, "error": "", "fetched_at": fetched_at, "soil_temp_0cm": [], "soil_temp_6cm": [], "soil_temp_18cm": [],
+		"soil_moisture_0_1cm": [], "soil_moisture_1_3cm": [], "soil_moisture_3_9cm": [], "soil_moisture_9_27cm": [], "soil_moisture_27_81cm": [],
+		"et0_mm": [], "vpd_kpa": [], "humidity_pct": [], "precip_mm": [], "tmax_c": [], "tmin_c": [], "leaf_wetness_proxy": []}
+	var doc = _parse_json_arg(data, raw_text)
+	if not (doc is Dictionary):
+		out["error"] = "Open-Meteo response could not be read as JSON."
+		return out
+	var daily: Dictionary = doc.get("daily", {}) if doc.get("daily", null) is Dictionary else {}
+	var hourly: Dictionary = doc.get("hourly", {}) if doc.get("hourly", null) is Dictionary else {}
+	# Prefer hourly soil data when available; fall back to daily aggregates.
+	var st0 = hourly.get("soil_temperature_0cm", daily.get("soil_temperature_0cm", []))
+	var st6 = hourly.get("soil_temperature_6cm", daily.get("soil_temperature_6cm", []))
+	var st18 = hourly.get("soil_temperature_18cm", daily.get("soil_temperature_18cm", []))
+	var sm01 = hourly.get("soil_moisture_0_to_1cm", daily.get("soil_moisture_0_to_1cm", []))
+	var sm13 = hourly.get("soil_moisture_1_to_3cm", daily.get("soil_moisture_1_to_3cm", []))
+	var sm39 = hourly.get("soil_moisture_3_to_9cm", daily.get("soil_moisture_3_to_9cm", []))
+	var sm927 = hourly.get("soil_moisture_9_to_27cm", daily.get("soil_moisture_9_to_27cm", []))
+	var sm2781 = hourly.get("soil_moisture_27_to_81cm", daily.get("soil_moisture_27_to_81cm", []))
+	var et0 = daily.get("et0_fao_evapotranspiration", hourly.get("et0_fao_evapotranspiration", []))
+	var vpd = hourly.get("vapour_pressure_deficit", daily.get("vapour_pressure_deficit", []))
+	var rh = hourly.get("relative_humidity_2m", daily.get("relative_humidity_2m", []))
+	var prec = daily.get("precipitation_sum", hourly.get("precipitation", []))
+	var tmax = daily.get("temperature_2m_max", [])
+	var tmin = daily.get("temperature_2m_min", [])
+	out["soil_temp_0cm"] = _to_float_array(st0)
+	out["soil_temp_6cm"] = _to_float_array(st6)
+	out["soil_temp_18cm"] = _to_float_array(st18)
+	out["soil_moisture_0_1cm"] = _to_float_array(sm01)
+	out["soil_moisture_1_3cm"] = _to_float_array(sm13)
+	out["soil_moisture_3_9cm"] = _to_float_array(sm39)
+	out["soil_moisture_9_27cm"] = _to_float_array(sm927)
+	out["soil_moisture_27_81cm"] = _to_float_array(sm2781)
+	out["et0_mm"] = _to_float_array(et0)
+	out["vpd_kpa"] = _to_float_array(vpd)
+	out["humidity_pct"] = _to_float_array(rh)
+	out["precip_mm"] = _to_float_array(prec)
+	out["tmax_c"] = _to_float_array(tmax)
+	out["tmin_c"] = _to_float_array(tmin)
+	# Leaf wetness proxy: high humidity (>85) + low VPD (<0.4) + night duration.
+	var lw: Array = []
+	var n := maxi(out["humidity_pct"].size(), out["vpd_kpa"].size())
+	for i in n:
+		var h := _arr_get(out["humidity_pct"], i, 0.0)
+		var v := _arr_get(out["vpd_kpa"], i, 1.0)
+		var score := 0.0
+		if h >= 85.0:
+			score += 0.4
+		if v < 0.4:
+			score += 0.4
+		if h >= 90.0 and v < 0.2:
+			score += 0.2
+		lw.append(clampf(score, 0.0, 1.0))
+	out["leaf_wetness_proxy"] = lw
+	out["ok"] = true
+	out["fetched_at"] = fetched_at if fetched_at != "" else str(doc.get("current_weather", {}).get("time", ""))
+	return out
+
+static func _to_float_array(v) -> Array:
+	var out: Array = []
+	if v is Array:
+		for x in v:
+			out.append(_to_float(x, 0.0))
+	return out
+
+static func _arr_get(arr: Array, i: int, fallback: float) -> float:
+	if i >= 0 and i < arr.size():
+		return _to_float(arr[i], fallback)
+	return fallback
+
+static func watering_deficit(snapshot: Dictionary) -> Dictionary:
+	## Computes daily bed watering deficit: ET0 (mm) minus effective rainfall (mm).
+	## Returns {deficit_mm, deficit_in, guidance: "Skip watering"|"Light water"|"Deep water"}.
+	var agr = snapshot.get("agronomy", snapshot) if (snapshot.get("agronomy", null) is Dictionary or snapshot.has("et0_mm") or snapshot.has("precip_mm")) else {}
+	if agr.is_empty():
+		agr = snapshot
+	var et0: Array = agr.get("et0_mm", [])
+	var precip: Array = agr.get("precip_mm", [])
+	var et0_val := 0.0
+	for x in et0:
+		et0_val += _to_float(x, 0.0)
+	var rain_val := 0.0
+	for x in precip:
+		rain_val += _to_float(x, 0.0)
+	var deficit_mm := maxf(0.0, et0_val - rain_val * 0.7)  # 70% effective rainfall
+	var deficit_in := deficit_mm / 25.4
+	var guidance := "Deep water"
+	if deficit_mm < 2.0:
+		guidance = "Skip watering"
+	elif deficit_mm < 6.0:
+		guidance = "Light water"
+	return {"deficit_mm": deficit_mm, "deficit_in": deficit_in, "et0_mm": et0_val, "rain_mm": rain_val, "guidance": guidance}
+
+static func fungal_risk(snapshot: Dictionary) -> Array:
+	## Returns array of disease-pressure alerts derived from humidity/VPD/leaf wetness/overnight temp.
+	var alerts: Array = []
+	var agr = snapshot.get("agronomy", snapshot) if (snapshot.get("agronomy", null) is Dictionary or snapshot.has("humidity_pct")) else snapshot
+	var humidity: Array = agr.get("humidity_pct", [])
+	var vpd: Array = agr.get("vpd_kpa", [])
+	var lw: Array = agr.get("leaf_wetness_proxy", [])
+	var tmin: Array = agr.get("tmin_c", [])
+	# High humidity + low VPD sustained.
+	var high_hum_hours := 0
+	var low_vpd_hours := 0
+	for h in humidity:
+		if _to_float(h, 0.0) >= 85.0:
+			high_hum_hours += 1
+	for v in vpd:
+		if _to_float(v, 1.0) < 0.4:
+			low_vpd_hours += 1
+	var max_lw := 0.0
+	for w in lw:
+		max_lw = maxf(max_lw, _to_float(w, 0.0))
+	var warm_night := false
+	for t in tmin:
+		if _to_float(t, 0.0) * 9.0 / 5.0 + 32.0 >= 60.0:
+			warm_night = true
+	if high_hum_hours >= 6 or max_lw >= 0.7:
+		alerts.append({"type": "powdery_mildew", "title": "Powdery mildew risk", "detail": "Prolonged high humidity / leaf wetness window. Inspect leaves and improve airflow."})
+	if warm_night and max_lw >= 0.6:
+		alerts.append({"type": "blight", "title": "Blight risk", "detail": "Warm overnight temps with leaf wetness. Avoid overhead watering."})
+	if max_lw >= 0.8:
+		alerts.append({"type": "damping_off", "title": "Damping-off risk", "detail": "High leaf wetness. Watch seedlings."})
+	return alerts
+
+static func soil_germination_readiness(soil_temp_f: float, plant: Dictionary) -> String:
+	## Compares live 6cm soil temp vs plant min/opt soil temps.
+	var min_t := _to_float(plant.get("min_soil_temp_f", plant.get("min_soil_temp", 0.0)), 0.0)
+	var opt_t := _to_float(plant.get("opt_soil_temp_f", plant.get("opt_soil_temp", 0.0)), 0.0)
+	if min_t <= 0.0:
+		min_t = 50.0
+	if opt_t <= 0.0:
+		opt_t = 70.0
+	if soil_temp_f < min_t - 2.0:
+		return "Too Cold"
+	if soil_temp_f < min_t + 5.0:
+		return "Marginal"
+	if opt_t > 0 and soil_temp_f > opt_t + 8.0:
+		return "Too Hot/Bolt Risk"
+	return "Optimal"
+
+static func soil_temp_f_from_c(c: float) -> float:
+	return c * 9.0 / 5.0 + 32.0
+
+# ---------------------------------------------------------------------------
+# GDD helpers
+# ---------------------------------------------------------------------------
+
+static func gdd_daily(tmax_c: float, tmin_c: float, tbase_c: float) -> float:
+	var avg := (tmax_c + tmin_c) / 2.0
+	return maxf(0.0, avg - tbase_c)
+
+static func gdd_accumulate_series(tmax: Array, tmin: Array, tbase_c: float) -> float:
+	var total := 0.0
+	var n := mini(tmax.size(), tmin.size())
+	for i in n:
+		total += gdd_daily(_to_float(tmax[i], 0.0), _to_float(tmin[i], 0.0), tbase_c)
+	return total
