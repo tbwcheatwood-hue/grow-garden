@@ -334,3 +334,11 @@ Store signals added: `journal_changed`, `seed_vault_changed`, `custom_plants_cha
 Commands added: `add_journal_entry`, `update_journal_entry`, `delete_journal_entry`, `add_seed_vault_item`, `add_custom_plant`, `add_season_history`, `set_worklist_state`, `set_plan_environment`, `set_theme`.
 
 Atomic save semantics (temp → flush → read-back → rename with .bak) are unchanged. Schema 3 files validate; schema 1/2 migrate in memory with defaults; unknown fields are preserved.
+
+## 10. AI integration (LM Studio)
+
+- Config lives only in `user://ai_config.json` (see `src/core/ai_config.gd`). Never serialize tokens, hosts or chat into `.grow.json`.
+- Endpoints: LM Studio native `/api/v1/models`, `/api/v1/models/load`, `/api/v1/models/unload`, `/api/v1/chat`; fallback `/api/v0/models`, then `/v1/models` and `/v1/chat/completions`.
+- AIService (`src/core/ai_service.gd`) streams via HTTPClient with SSE parsing; structured output uses `/v1/chat/completions` with `response_format` json_schema.
+- Action validators in `src/core/ai_actions.gd`: bed_layout_proposal, journal_quick_log, vision_triage. All LLM output is validated before mutation; mutations go through `Grow.execute`/commands.
+- Bridge (opt-in): `src/core/ai_bridge.gd`, TCPServer bound to 127.0.0.1 only.

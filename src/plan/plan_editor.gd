@@ -12,6 +12,7 @@ signal selection_made(id: String, kind: String)
 signal edit_committed(label: String)
 
 const UIKit = preload("res://src/ui/uikit.gd")
+const GrowAIActions = preload("res://src/core/ai_actions.gd")
 
 const YARD_W := 12.0
 const YARD_D := 9.0
@@ -78,6 +79,9 @@ var _add_plant_plant_ob: OptionButton
 var _add_plant_bed_ob: OptionButton
 var _add_plant_plant_ids: Array = []
 var _add_plant_bed_ids: Array = []
+var _ai_plan_popup: PopupPanel
+var _ai_goal_edit: LineEdit
+var _ai_pending_plan: Array = []
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
@@ -270,6 +274,7 @@ func _build_overlays() -> void:
 	_add_tool_button("add_trellis", "Add trellis", 86, "Place a new cedar trellis in a free spot.")
 	_add_tool_button("add_fence", "Add fence", 80, "Place a new cedar fence run in a free spot.")
 	_add_tool_button("add_plant", "Add plant", 84, "Add a plant from the regional pack into a selected bed.")
+	_add_tool_button("ai_plan", "AI plan bed", 92, "Generate a bed layout with AI and preview it before applying.")
 	var sep := ColorRect.new()
 	sep.color = Color(1, 1, 1, 0.14)
 	sep.custom_minimum_size = Vector2(1, 24)
@@ -370,6 +375,27 @@ func _build_overlays() -> void:
 	var place_btn := UIKit.button("Place plant", "primary", "sm", 12)
 	place_btn.pressed.connect(_on_place_plant)
 	apbox.add_child(place_btn)
+
+	# AI plan popup.
+	_ai_plan_popup = PopupPanel.new()
+	_ai_plan_popup.size = Vector2i(420, 260)
+	add_child(_ai_plan_popup)
+	var aibox := UIKit.vbox(8)
+	aibox.custom_minimum_size = Vector2(380, 0)
+	_ai_plan_popup.add_child(aibox)
+	aibox.add_child(UIKit.label("AI plan bed", 12, UIKit.C_INK, "bold"))
+	aibox.add_child(UIKit.label("Goal", 10, UIKit.C_INK_SOFT, "bold"))
+	_ai_goal_edit = UIKit.field("e.g. 4x8 salsa garden with fall brassica succession")
+	aibox.add_child(_ai_goal_edit)
+	var gen_btn := UIKit.button("Generate", "primary", "sm", 12)
+	gen_btn.pressed.connect(_run_ai_plan)
+	aibox.add_child(gen_btn)
+	var apply_btn := UIKit.button("Apply plan", "primary", "sm", 12)
+	apply_btn.pressed.connect(_apply_ai_plan)
+	aibox.add_child(apply_btn)
+	var discard_btn := UIKit.compact_button("Discard", false, true, 80, 10)
+	discard_btn.pressed.connect(_discard_ai_plan)
+	aibox.add_child(discard_btn)
 
 	_conflict_panel = UIKit.panel(Color(0.20, 0.14, 0.07, 0.95), 12, Color(0.86, 0.62, 0.28, 0.55), 1, 14, 10)
 	_conflict_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -476,6 +502,8 @@ func _on_tool_pressed(key: String) -> void:
 			fit_view()
 		"add_plant":
 			_open_add_plant_popup()
+		"ai_plan":
+			_open_ai_plan_popup()
 
 func _find_free_spot(template: Dictionary, collection: String) -> Dictionary:
 	## Scans a 0.25 m grid for a spot where the new object does not overlap beds/hardscape.
@@ -558,6 +586,81 @@ func _open_add_plant_popup() -> void:
 		Grow.show_toast("warning", "Add a bed and ensure the plant pack is loaded first.")
 		return
 	_add_plant_popup.popup_centered(Vector2i(360, 220))
+
+func _open_ai_plan_popup() -> void:
+	if _ai_plan_popup != null:
+		_ai_plan_popup.popup_centered()
+
+func _run_ai_plan() -> void:
+	var goal := _ai_goal_edit.text.strip_edges()
+	if goal == "":
+		Grow.show_toast("warning", "Enter a goal first.")
+		return
+	var bed_id := ""
+	if Grow.selected_kind == "bed":
+		bed_id = Grow.selected_id
+	# build a simple bed list for context
+	var beds_info := []
+	for b in Grow.project.get("beds", []):
+		beds_info.append({"id": str(b.get("id","")), "name": str(b.get("name","")), "width_m": b.get("width_m",0), "depth_m": b.get("depth_m",0)})
+	var prompt := "Generate a bed layout for goal: %s. Beds: %s. Return JSON with summary and plantings (plant_id, bed_id, x_ft, y_ft, start_date, end_date, notes)." % [goal, JSON.stringify(beds_info)]
+	var schema := GrowAIActions.schema_bed_layout_proposal()
+	var messages := [{"role": "user", "content": prompt}]
+	var svc = get_node_or_null("/root/AIService")
+	if svc == null:
+		Grow.show_toast("warning", "AI service unavailable.")
+		return
+	Grow.show_toast("info", "Generating plan…")
+	var res = await svc.request_structured_json("ai_plan", schema, messages)
+	if not bool(res.get("ok", false)):
+		Grow.show_toast("error", str(res.get("error", "AI request failed")))
+		return
+	var v := GrowAIActions.validate_bed_layout(Grow.project, Grow.pack, res.get("data", {}))
+	if not bool(v.get("ok", false)):
+		Grow.show_toast("error", str(v.get("error", "invalid plan")))
+		return
+	_ai_pending_plan = v.get("plantings", [])
+	# set previews
+	var previews := []
+	for pl in _ai_pending_plan:
+		if not (pl is Dictionary):
+			continue
+		var pid := str(pl.get("plant_id", ""))
+		var bid := str(pl.get("bed_id", bed_id))
+		var bed := GrowSchema.find_bed(Grow.project, bid)
+		if bed.is_empty():
+			continue
+		var x_ft := float(pl.get("x_ft", 0.0))
+		var y_ft := float(pl.get("y_ft", 0.0))
+		var w_ft := float(bed.get("width_m", 1.0)) * 3.28084
+		var d_ft := float(bed.get("depth_m", 1.0)) * 3.28084
+		var x_m := float(bed.get("x", 0.0)) + (x_ft - w_ft * 0.5) * 0.3048
+		var z_m := float(bed.get("z", 0.0)) + (y_ft - d_ft * 0.5) * 0.3048
+		var year := int(Grow.project.get("planning_year", 2027))
+		previews.append(GrowSchema.make_plant_instance(pid, bid, x_m, z_m, year, {"status": "planned", "added_via": "ai_preview"}))
+	Grow.set_preview_instances(previews)
+	Grow.show_toast("success", "Preview ready. Apply or discard.")
+
+func _apply_ai_plan() -> void:
+	if _ai_pending_plan.is_empty():
+		Grow.show_toast("warning", "No pending plan.")
+		return
+	var res := Grow.execute([{"op": "apply_ai_bed_plan", "plantings": _ai_pending_plan}], "Apply AI bed plan")
+	if bool(res.get("ok", false)):
+		_ai_pending_plan = []
+		Grow.clear_preview_instances()
+		Grow.show_toast("success", "AI plan applied.")
+		if _ai_plan_popup != null:
+			_ai_plan_popup.hide()
+	else:
+		Grow.show_toast("error", str(res.get("message", "Could not apply.")))
+
+func _discard_ai_plan() -> void:
+	_ai_pending_plan = []
+	Grow.clear_preview_instances()
+	Grow.show_toast("info", "AI plan discarded.")
+	if _ai_plan_popup != null:
+		_ai_plan_popup.hide()
 
 func _on_place_plant() -> void:
 	var pi := _add_plant_plant_ob.selected

@@ -2,6 +2,7 @@ extends Control
 ## Garden Journal.
 
 const UIKit = preload("res://src/ui/uikit.gd")
+const GrowAIActions = preload("res://src/core/ai_actions.gd")
 
 var _root: VBoxContainer
 var _category: OptionButton
@@ -16,6 +17,7 @@ func _ready() -> void:
 	add_child(margin)
 	UIKit.full_rect(margin)
 	_build_header()
+	_build_quick_log()
 	_build_add_bar()
 	_entries_box = UIKit.vbox(6)
 	var scroll := UIKit.scroll_box()
@@ -33,6 +35,61 @@ func _build_header() -> void:
 	var total_g := float(y.get("total_g", 0.0))
 	top.add_child(UIKit.label("Season yield: %.0f g" % total_g, 11, UIKit.C_INK_SOFT, "bold"))
 	_root.add_child(top)
+
+func _build_quick_log() -> void:
+	var row := UIKit.hbox(6)
+	var input := UIKit.field("Quick-log: \"pulled 3 lbs Cherokee Purple from Bed 1, spotted hornworms\"")
+	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(input)
+	var parse_btn := UIKit.button("Parse with AI", "primary", "sm", 12)
+	parse_btn.pressed.connect(func() -> void:
+		var text := input.text.strip_edges()
+		if text == "":
+			Grow.show_toast("warning", "Enter text first.")
+			return
+		var schema := GrowAIActions.schema_journal_quick_log()
+		var messages := [{"role": "user", "content": text}]
+		var svc = get_node_or_null("/root/AIService")
+		if svc == null:
+			Grow.show_toast("warning", "AI unavailable.")
+			return
+		Grow.show_toast("info", "Parsing…")
+		var res = await svc.request_structured_json("journal_quick_log", schema, messages)
+		if not bool(res.get("ok", false)):
+			Grow.show_toast("error", str(res.get("error", "parse failed")))
+			return
+		var v := GrowAIActions.validate_journal_quick_log(Grow.project, res.get("data", {}))
+		if not bool(v.get("ok", false)):
+			Grow.show_toast("error", str(v.get("error", "invalid")))
+			return
+		var n = v.get("normalized", {})
+		var entry := {
+			"category": str(n.get("category", "observation")),
+			"notes": str(n.get("notes", text)),
+			"date_iso": GrowDates.today_iso(),
+			"bed_id": str(n.get("bed_id", "")),
+			"planting_id": str(n.get("planting_id", "")),
+			"harvest_weight_g": n.get("harvest_weight_g", null),
+			"germination_pct": n.get("germination_pct", null),
+			"photo_paths": [],
+			"weather_snapshot": {},
+		}
+		var r2 := Grow.add_journal_entry(entry)
+		if bool(r2.get("ok", false)):
+			input.text = ""
+			Grow.show_toast("success", "Journal entry added from AI parse.")
+			refresh()
+		else:
+			Grow.show_toast("error", str(r2.get("message", "Could not add.")))
+	)
+	row.add_child(parse_btn)
+	# Vision triage button
+	var vision_btn := UIKit.compact_button("Diagnose photo", false, true, 120, 10)
+	vision_btn.pressed.connect(func() -> void:
+		Grow.show_toast("info", "Vision triage requires a photo path; use journal entry photos.")
+	)
+	row.add_child(vision_btn)
+	_root.add_child(row)
 
 func _build_add_bar() -> void:
 	var row := UIKit.hbox(6)

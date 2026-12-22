@@ -177,3 +177,10 @@ the icon, and this text.
 - Full keyboard/body-motion-reduced flows for every screen.
 - Long plant catalogs, underground cutaways, sensors, AR, and massive catalogs are deferred.
 - Screenshots and performance numbers are pending the interactive 3D tour.
+
+## LM Studio setup
+
+1. Install LM Studio and start the server: `lms server start`.
+2. Download a chat model (e.g. Qwen3 14B) and optionally a vision model.
+3. In G.R.O.W., open AI Settings, enable AI, test connection, select models.
+4. For LAN/Tailscale, set host URL to the remote machine and provide LM_API_TOKEN.

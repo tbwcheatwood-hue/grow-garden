@@ -4,6 +4,8 @@ class_name GrowTodayView
 ## this view never keeps its own copy of tasks, dates or planting state.
 
 const UIKit = preload("res://src/ui/uikit.gd")
+const GrowAIConfig = preload("res://src/core/ai_config.gd")
+const GrowAIContext = preload("res://src/core/ai_context.gd")
 const FOOTER_NOTE := "Model estimates use reviewed regional rules. Missing readings prompt a check; they are not treated as zero."
 
 var _root: MarginContainer
@@ -78,6 +80,7 @@ func _build(data: Dictionary, weather: Dictionary) -> void:
 	_root.add_child(page)
 
 	page.add_child(_build_header())
+	page.add_child(_build_ai_briefing(weather))
 	page.add_child(_build_weather_strip(weather))
 
 	var columns: Dictionary = data.get("columns", {}) if data.get("columns") is Dictionary else {}
@@ -89,6 +92,62 @@ func _build(data: Dictionary, weather: Dictionary) -> void:
 	cols.add_child(_build_column("plan_ahead", "Plan ahead", "Look forward", "Coming windows, chosen dates and modeled gaps in the garden.", UIKit.C_CEDAR_SOFT, UIKit.C_INK, UIKit.C_CEDAR, columns.get("plan_ahead", []), 4))
 	page.add_child(cols)
 	page.add_child(_build_footer())
+
+func _build_ai_briefing(weather: Dictionary) -> Control:
+	var card := UIKit.panel(UIKit.C_CARD, 12, UIKit.C_LINE, 1, 16, 10)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var cfg := GrowAIConfig.load()
+	if not bool(cfg.get("enabled", false)):
+		card.visible = false
+		return card
+	var box := UIKit.vbox(4)
+	card.add_child(box)
+	box.add_child(UIKit.label("Morning Briefing", 14, UIKit.C_INK, "bold"))
+	var cache_path := "user://ai_briefing_cache.json"
+	var hashv := GrowAIContext.compute_briefing_hash(Grow.project, weather, [])
+	var cache_key := str(Grow.project.get("id", "")) + "|" + GrowDates.today_iso() + "|" + hashv
+	var cached_text := ""
+	if FileAccess.file_exists(cache_path):
+		var f := FileAccess.open(cache_path, FileAccess.READ)
+		if f != null:
+			var p = JSON.parse_string(f.get_as_text())
+			f.close()
+			if p is Dictionary and str(p.get("key", "")) == cache_key:
+				cached_text = str(p.get("text", ""))
+	var label := UIKit.wrapped_label(cached_text if cached_text != "" else "Generating briefing…", 11, UIKit.C_INK_SOFT, "regular", 1100.0)
+	box.add_child(label)
+	var btns := UIKit.hbox(6)
+	box.add_child(btns)
+	var refresh_btn := UIKit.compact_button("Refresh", false, true, 80, 10)
+	refresh_btn.pressed.connect(func() -> void:
+		_generate_briefing(label, cache_key, cache_path, weather)
+	)
+	btns.add_child(refresh_btn)
+	if cached_text == "":
+		_generate_briefing(label, cache_key, cache_path, weather)
+	return card
+
+func _generate_briefing(label: Label, cache_key: String, cache_path: String, weather: Dictionary) -> void:
+	var cfg := GrowAIConfig.load()
+	var svc = get_node_or_null("/root/AIService")
+	if svc == null:
+		label.text = "AI unavailable."
+		return
+	var snap := GrowAIContext.build_snapshot(Grow.project, Grow.pack, Grow.region, weather, [], Grow.project.get("journal_entries", []), cfg)
+	var sp := JSON.stringify(snap)
+	var messages := [{"role": "system", "content": "You are a garden assistant. Give a 3-sentence game plan for today."}, {"role": "user", "content": sp}]
+	var res = await svc.request_structured_json("briefing", {"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}, messages)
+	var text := ""
+	if bool(res.get("ok", false)) and res.get("data") is Dictionary:
+		text = str(res.get("data", {}).get("text", ""))
+	if text == "":
+		text = "No briefing generated."
+	label.text = text
+	# cache
+	var f := FileAccess.open(cache_path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"key": cache_key, "text": text}))
+		f.close()
 
 func _build_header() -> Control:
 	var header := UIKit.hbox(20)

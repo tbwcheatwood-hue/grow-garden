@@ -5,6 +5,8 @@ extends Control
 const UIKit = preload("res://src/ui/uikit.gd")
 const BrandMark = preload("res://src/ui/brand_mark.gd")
 const LocationPicker = preload("res://src/ui/location_picker.gd")
+const AIDrawer = preload("res://src/ui/ai_drawer.gd")
+const AISettingsDialog = preload("res://src/ui/ai_settings_dialog.gd")
 
 const TOPBAR_H := 74.0
 const VIEW_SCRIPTS := {
@@ -38,6 +40,9 @@ var _save_btn: Button
 var _demo_tag: PanelContainer
 var _demo_label: Label
 var _help_btn: Button
+var _ai_btn: Button
+var _ai_drawer: Control
+var _ai_settings: Control
 
 var _project_menu: PopupMenu
 var _file_dialog: FileDialog
@@ -67,6 +72,14 @@ func _ready() -> void:
 	_location_dialog = LocationPicker.new()
 	_location_dialog.visible = false
 	add_child(_location_dialog)
+	_ai_drawer = AIDrawer.new()
+	_ai_drawer.visible = false
+	add_child(_ai_drawer)
+	_ai_settings = AISettingsDialog.new()
+	_ai_settings.visible = false
+	add_child(_ai_settings)
+	# Bridge lifecycle hook (disabled inline; see ai_bridge)
+	pass
 	Grow.screen_changed.connect(_on_screen_changed)
 	Grow.project_changed.connect(_on_project_changed)
 	Grow.selection_changed.connect(_on_selection_changed)
@@ -173,6 +186,13 @@ func _build_topbar() -> void:
 	_save_btn.tooltip_text = "Save the project (Ctrl+S)"
 	_save_btn.pressed.connect(func() -> void: Grow.save_project())
 	row.add_child(_save_btn)
+	_ai_btn = UIKit.compact_button("AI", false, true, 46, 11)
+	_ai_btn.tooltip_text = "Open AI advisor (Ctrl+Shift+A)"
+	_ai_btn.pressed.connect(func() -> void: _toggle_ai())
+	row.add_child(_ai_btn)
+	var ai_set_btn := UIKit.compact_button("AI Settings", false, true, 86, 10)
+	ai_set_btn.pressed.connect(func() -> void: _toggle_ai_settings())
+	row.add_child(ai_set_btn)
 	_help_btn = UIKit.compact_button("Help", false, true, 50, 11)
 	_help_btn.tooltip_text = "Help, limits and credits (F1)"
 	_help_btn.pressed.connect(_toggle_help)
@@ -340,6 +360,18 @@ func _toggle_help() -> void:
 	if _help_overlay.visible and _help_overlay.get_child_count() > 1:
 		pass
 
+func _toggle_ai() -> void:
+	if _ai_drawer == null:
+		return
+	_ai_drawer.visible = not _ai_drawer.visible
+	if _ai_drawer.visible and _ai_drawer.has_method("show_drawer"):
+		_ai_drawer.show_drawer()
+
+func _toggle_ai_settings() -> void:
+	if _ai_settings == null:
+		return
+	_ai_settings.visible = not _ai_settings.visible
+
 # ---------------------------------------------------------------------------
 # Layout and refresh
 # ---------------------------------------------------------------------------
@@ -354,6 +386,13 @@ func _layout() -> void:
 		_content.position = Vector2(0, TOPBAR_H)
 		_content.size = Vector2(w, maxf(200.0, h - TOPBAR_H))
 	_layout_toast()
+	if _ai_drawer != null:
+		var dw := 360.0
+		_ai_drawer.position = Vector2(size.x - dw, TOPBAR_H)
+		_ai_drawer.size = Vector2(dw, size.y - TOPBAR_H)
+	if _ai_settings != null:
+		_ai_settings.position = Vector2((size.x - 740.0) * 0.5, (size.y - 540.0) * 0.5)
+		_ai_settings.size = Vector2(740, 540)
 
 func _layout_toast() -> void:
 	if _toast == null or not _toast.visible:
@@ -513,6 +552,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if _help_overlay.visible:
 			_help_overlay.visible = false
 			get_viewport().set_input_as_handled()
+		return
+	if k.ctrl_pressed and k.shift_pressed and k.keycode == KEY_A:
+		_toggle_ai()
+		get_viewport().set_input_as_handled()
 		return
 	if k.ctrl_pressed and k.keycode == KEY_S:
 		Grow.save_project()

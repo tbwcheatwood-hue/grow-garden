@@ -19,6 +19,7 @@ config/icon="res://assets/icons/grow-garden.png"
 Grow="*res://src/core/store.gd"
 WeatherService="*res://src/core/weather_service.gd"
 LocationService="*res://src/core/location_service.gd"
+AIService="*res://src/core/ai_service.gd"
 
 [display]
 

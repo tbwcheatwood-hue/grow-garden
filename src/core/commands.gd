@@ -77,6 +77,8 @@ static func _apply_one(p: Dictionary, cmd: Dictionary) -> bool:
 			return _set_plan_environment(p, cmd.get("env", {}))
 		"set_theme":
 			return _set_theme(p, str(cmd.get("theme_id", "")))
+		"apply_ai_bed_plan":
+			return _apply_ai_bed_plan(p, cmd.get("plantings", []), str(cmd.get("bed_id", "")))
 		_:
 			return false
 
@@ -553,3 +555,42 @@ static func _set_theme(p: Dictionary, theme_id: String) -> bool:
 
 static func _is_num(v) -> bool:
 	return typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT
+
+# --------------------------------------------------------------------------- 
+# AI bed plan (composite, undoable as one transaction)
+# --------------------------------------------------------------------------- 
+
+static func _apply_ai_bed_plan(p: Dictionary, plantings, bed_id: String) -> bool:
+	if not (plantings is Array) or plantings.is_empty():
+		return false
+	var target_bed := bed_id
+	for pl in plantings:
+		if not (pl is Dictionary):
+			return false
+		var inst_bed := str(pl.get("bed_id", target_bed))
+		if inst_bed == "":
+			inst_bed = target_bed
+		if GrowSchema.find_bed(p, inst_bed).is_empty():
+			return false
+		var pid := str(pl.get("plant_id", ""))
+		if pid == "":
+			return false
+		var x := float(pl.get("x", 0.0)) if _is_num(pl.get("x", null)) else 0.0
+		var z := float(pl.get("z", 0.0)) if _is_num(pl.get("z", null)) else 0.0
+		# If ft provided, convert
+		if pl.has("x_ft") and _is_num(pl.get("x_ft")):
+			x = float(pl["x_ft"]) / 3.28084
+		if pl.has("y_ft") and _is_num(pl.get("y_ft")):
+			z = float(pl["y_ft"]) / 3.28084
+		var year := int(p.get("planning_year", int(GrowDates.parse_date(GrowDates.today_iso())["year"])))
+		if _is_num(pl.get("planted_year")):
+			year = int(pl["planted_year"])
+		var inst := GrowSchema.make_plant_instance(pid, inst_bed, x, z, year, {})
+		if pl.has("status"):
+			inst["status"] = str(pl["status"])
+		if pl.has("notes"):
+			inst["label"] = str(pl["notes"])
+		var ok := _add_plant_instance(p, inst)
+		if not ok:
+			return false
+	return true
