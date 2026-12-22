@@ -32,6 +32,7 @@ func _ready() -> void:
 	UIKit.full_rect(sm)
 	seed_tab.add_child(sm)
 	var svbox := UIKit.vbox(6)
+	svbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sm.add_child(svbox)
 	svbox.add_child(UIKit.section_label("SEED VAULT", UIKit.C_LILAC_DARK))
 	_seed_box = UIKit.vbox(4)
@@ -49,6 +50,7 @@ func _ready() -> void:
 	UIKit.full_rect(cm)
 	cult_tab.add_child(cm)
 	var cbox := UIKit.vbox(6)
+	cbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cm.add_child(cbox)
 	cbox.add_child(UIKit.section_label("CULTIVAR STUDIO", UIKit.C_LILAC_DARK))
 	_cultivar_box = UIKit.vbox(4)
@@ -72,7 +74,7 @@ func _refresh_seed_vault() -> void:
 		c.queue_free()
 	var items: Array = Grow.project.get("seed_vault", [])
 	if items.is_empty():
-		_seed_box.add_child(UIKit.wrapped_label("No seed vault items yet.", 11, UIKit.C_INK_SOFT, "regular", 700.0))
+		_seed_box.add_child(UIKit.wrapped_label("No seed vault items yet. Add cultivars in the Cultivar Studio tab; they will appear here.", 11, UIKit.C_INK_SOFT, "regular", 700.0))
 		return
 	for it in items:
 		if not (it is Dictionary):
@@ -86,8 +88,10 @@ func _refresh_seed_vault() -> void:
 		_seed_box.add_child(card)
 
 func _build_cultivar_form(parent: VBoxContainer) -> void:
+	parent.add_child(UIKit.label("Cultivar name", 10, UIKit.C_INK_SOFT, "bold"))
 	var name_field := UIKit.field("Common name")
 	parent.add_child(name_field)
+	parent.add_child(UIKit.label("Botanical family", 10, UIKit.C_INK_SOFT, "bold"))
 	var family_field := UIKit.field("Botanical family")
 	parent.add_child(family_field)
 	var save := UIKit.button("Save custom cultivar", "primary", "sm", 12)
