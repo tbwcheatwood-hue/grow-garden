@@ -116,9 +116,9 @@ func _build_library() -> void:
 		box.add_child(UIKit.label(name, 13, UIKit.C_INK, "bold"))
 		var cat := str(p.get("category", ""))
 		box.add_child(UIKit.label(cat.capitalize(), 10, UIKit.C_INK_SOFT, "regular"))
-		var spacing := p.get("spacing_in", {})
+		var spacing: Variant = p.get("spacing_in", {})
 		if spacing is Dictionary:
-			var lo := spacing.get("min", "")
-			var hi := spacing.get("max", "")
+			var lo: Variant = spacing.get("min", "")
+			var hi: Variant = spacing.get("max", "")
 			box.add_child(UIKit.label("Spacing: %s–%s in" % [str(lo), str(hi)], 10, UIKit.C_INK_FAINT, "regular"))
 		_root.add_child(card)
