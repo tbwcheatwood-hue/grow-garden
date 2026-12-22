@@ -896,6 +896,13 @@ func commit_bloom_candidate(bed_id: String, plant_id: String, x: float, z: float
 		if not (p.get("plant_instances") is Array):
 			p["plant_instances"] = []
 		p["plant_instances"].append(inst)
+		# Decrement seed vault quantity for this plant if a vault item exists.
+		if not (p.get("seed_vault") is Array):
+			p["seed_vault"] = []
+		for v in p["seed_vault"]:
+			if v is Dictionary and str(v.get("plant_id", "")) == plant_id:
+				v["quantity_remaining"] = maxi(0, int(v.get("quantity_remaining", 0)) - 1)
+				break
 		return true
 	)
 	if not bool(res.get("ok", false)):

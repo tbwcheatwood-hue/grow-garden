@@ -9,6 +9,7 @@ var _status: Label
 var _zone_field: LineEdit
 var _spring_field: LineEdit
 var _fall_field: LineEdit
+var _freeze_label: Label
 
 func _ready() -> void:
 	UIKit.full_rect(self)
@@ -50,6 +51,11 @@ func _ready() -> void:
 	var apply := UIKit.button("Apply overrides", "primary", "sm", 12)
 	apply.pressed.connect(_apply_overrides)
 	box.add_child(apply)
+	box.add_child(UIKit.divider())
+	box.add_child(UIKit.section_label("FREEZE RISK (historical)", UIKit.C_FOREST_2))
+	_freeze_label = UIKit.wrapped_label("", 10, UIKit.C_INK_SOFT, "regular", 480.0)
+	box.add_child(_freeze_label)
+	_update_freeze_curve()
 
 	_search.text_changed.connect(_on_search)
 	LocationService.search_completed.connect(_on_results)
@@ -77,6 +83,7 @@ func _on_results(results: Array) -> void:
 func _choose(loc: Dictionary) -> void:
 	Grow.set_location(loc)
 	_status.text = "Set location: %s" % str(loc.get("label", loc.get("name", "")))
+	_update_freeze_curve()
 
 func _apply_overrides() -> void:
 	var loc: Dictionary = Grow.project.get("location", {}).duplicate(true)
@@ -86,3 +93,17 @@ func _apply_overrides() -> void:
 	loc["climate_source"] = "custom"
 	loc["user_overrides"] = {"usda_zone": loc["usda_zone"], "last_spring_frost_md": loc["last_spring_frost_md"], "first_fall_frost_md": loc["first_fall_frost_md"]}
 	Grow.set_location(loc)
+	_update_freeze_curve()
+
+func _update_freeze_curve() -> void:
+	if _freeze_label == null:
+		return
+	var fn: Dictionary = Grow.region.get("freeze_normals", {}) if Grow.region.get("freeze_normals") is Dictionary else {}
+	var spring: Dictionary = fn.get("spring", {}) if fn.get("spring") is Dictionary else {}
+	var fall: Dictionary = fn.get("fall", {}) if fn.get("fall") is Dictionary else {}
+	var text := "Spring last freeze (p10/p50/p90): %s / %s / %s. Fall first freeze (p10/p50/p90): %s / %s / %s. Median freeze-free days: %s." % [
+		str(spring.get("p10", "—")), str(spring.get("p50", "—")), str(spring.get("p90", "—")),
+		str(fall.get("p10", "—")), str(fall.get("p50", "—")), str(fall.get("p90", "—")),
+		str(fn.get("freeze_free_days_median", "—"))
+	]
+	_freeze_label.text = text

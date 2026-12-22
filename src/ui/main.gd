@@ -12,12 +12,14 @@ const VIEW_SCRIPTS := {
 	"almanac": "res://src/ui/almanac_view.gd",
 	"studio": "res://src/ui/studio_view.gd",
 	"journal": "res://src/ui/journal_view.gd",
+	"worklist": "res://src/ui/worklist_view.gd",
 }
 const VIEW_LABELS := [
 	{"key": "today", "label": "Today"},
 	{"key": "almanac", "label": "Almanac"},
 	{"key": "studio", "label": "Studio"},
 	{"key": "journal", "label": "Journal & Library"},
+	{"key": "worklist", "label": "Worklist"},
 ]
 
 var views: Dictionary = {}

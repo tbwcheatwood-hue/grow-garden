@@ -116,6 +116,15 @@ func _build_header() -> Control:
 	var loc := UIKit.label(str(Grow.project.get("name", "Garden")), 12, UIKit.C_INK, "bold")
 	loc.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(loc)
+	# Biodiversity chip: distinct cultivars in the plan.
+	var distinct := {}
+	for inst in Grow.project.get("plant_instances", []):
+		if inst is Dictionary:
+			distinct[str(inst.get("plant_id", ""))] = true
+	var bio := UIKit.tag("%d cultivars" % distinct.size(), UIKit.C_SAGE, UIKit.C_FOREST, 9)
+	bio.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bio.tooltip_text = "Distinct cultivars currently in the garden plan."
+	right.add_child(bio)
 	var truth := UIKit.label("One garden, one source of truth. Every card opens the real bed, plant, date or forecast.", 10, UIKit.C_INK_FAINT, "regular")
 	truth.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(truth)
