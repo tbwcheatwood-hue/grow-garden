@@ -89,6 +89,11 @@ func refresh() -> void:
 		var g = je.get("germination_pct", null)
 		if g != null:
 			box.add_child(UIKit.label("Germination: %s%%" % str(g), 10, UIKit.C_INK_FAINT, "regular"))
+		var ws = je.get("weather_snapshot", {})
+		if ws is Dictionary and not ws.is_empty():
+			var wlabel := str(ws.get("label", ws.get("state", "")))
+			if wlabel != "":
+				box.add_child(UIKit.label("Weather: %s" % wlabel, 10, UIKit.C_INK_FAINT, "regular"))
 		var del := UIKit.compact_button("Delete", false, true, 70, 10)
 		del.pressed.connect(func() -> void:
 			var res := Grow.delete_journal_entry(str(je.get("id", "")))

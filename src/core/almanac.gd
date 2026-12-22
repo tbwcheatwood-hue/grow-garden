@@ -1139,6 +1139,29 @@ static func _plan_ahead_cards(project: Dictionary, pack: Dictionary, today: Stri
 			"actions": ["open"],
 			"fixed": false
 		})
+	# Spacing conflict: bed with more than 4 instances (overcrowding heuristic).
+	for bed in project.get("beds", []):
+		if not (bed is Dictionary):
+			continue
+		var bid := str(bed.get("id", ""))
+		var cnt := 0
+		for inst in project.get("plant_instances", []):
+			if inst is Dictionary and str(inst.get("bed_id", "")) == bid:
+				cnt += 1
+		if cnt >= 5:
+			cards.append({
+				"id": "card:spacing:" + bid,
+				"title": "Spacing: " + str(bed.get("name", bid)) + " is crowded",
+				"detail": "This bed holds " + str(cnt) + " instances. Check spacing before planting to avoid competition.",
+				"evidence_kind": "model",
+				"evidence_label": "Model estimate",
+				"issued_at": today + "T00:00:00-06:00",
+				"age_label": "today",
+				"primary_action": "open",
+				"target": {"screen": "studio", "object_id": bid, "date": today, "mode": "week"},
+				"actions": ["open"]
+			})
+			break
 	# Rotation warning: same plant/family repeated in a bed within 3 years.
 	var bed_repeats: Dictionary = {}
 	for h in project.get("season_history", []):
