@@ -415,7 +415,9 @@ static func _dedup_schedule(schedule: Array) -> Array:
 
 static func build_schedule(project: Dictionary, pack: Dictionary, year: int) -> Array:
 	var schedule: Array = []
-	var region: Dictionary = load_region()
+	var region: Dictionary = project.get("region", load_region())
+	if not (region is Dictionary) or region.is_empty():
+		region = load_region()
 	var baseline: Dictionary = baseline_freeze_dates(project, region, year)
 	var state: Dictionary = {"project": project, "baseline": baseline}
 	var used_ids := {}
@@ -434,7 +436,9 @@ static func build_schedule(project: Dictionary, pack: Dictionary, year: int) -> 
 				schedule.append(task)
 	schedule = _dedup_schedule(schedule)
 	# Warm-zone (USDA 7-10) dual season: add qualifying fall planting windows.
-	var region_for_zone: Dictionary = load_region()
+	var region_for_zone: Dictionary = project.get("region", load_region())
+	if not (region_for_zone is Dictionary) or region_for_zone.is_empty():
+		region_for_zone = load_region()
 	if is_warm_zone(region_for_zone):
 		var fall_tasks := fall_planting_tasks(project, pack, year)
 		for ft in fall_tasks:
@@ -1262,7 +1266,9 @@ static func compare_plan_vs_observed(project: Dictionary, pack: Dictionary, year
 
 static func fall_planting_tasks(project: Dictionary, pack: Dictionary, year: int) -> Array:
 	var out: Array = []
-	var region: Dictionary = load_region()
+	var region: Dictionary = project.get("region", load_region())
+	if not (region is Dictionary) or region.is_empty():
+		region = load_region()
 	if not is_warm_zone(region):
 		return out
 	var baseline: Dictionary = baseline_freeze_dates(project, region, year)

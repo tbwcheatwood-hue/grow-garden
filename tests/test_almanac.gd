@@ -22,6 +22,7 @@ func run(report: Callable) -> void:
 	_test_load(report, errors, pack, region)
 	_test_freeze(report, errors, pack, region)
 	_test_schedule(project, report, errors, pack, region)
+	_test_fall_windows(project, report, errors, pack, region)
 	_test_idempotence(project, report, errors, pack, region)
 	_test_bloom_windows(project, report, errors, pack, region)
 	_test_gaps(project, report, errors, pack, region)
@@ -106,6 +107,22 @@ func _test_schedule(project: Dictionary, report: Callable, errors: Array, pack: 
 	report.call("schedule contains harvest tasks", _kind_in(sched, "harvest"), "")
 	report.call("schedule contains transplant tasks", _kind_in(sched, "transplant"), "")
 	report.call("schedule contains succession_sow for beans", _has_succession(sched), "")
+
+func _test_fall_windows(project: Dictionary, report: Callable, errors: Array, pack: Dictionary, region: Dictionary) -> void:
+	report.call("warm zone detected for Dallas", GrowAlmanac.is_warm_zone(region), "")
+	var fall_tasks: Array = GrowAlmanac.fall_planting_tasks(project, pack, 2027)
+	report.call("fall planting tasks non-empty in warm zone", fall_tasks.size() > 0, "size %d" % fall_tasks.size())
+	var all_fall := true
+	for t in fall_tasks:
+		if str(t.get("season", "")) != "fall":
+			all_fall = false
+	report.call("fall tasks tagged season fall", all_fall, "")
+	# Cold zone: no fall tasks.
+	var cold_region: Dictionary = {"hardiness_zone": "5a"}
+	var cold_project: Dictionary = project.duplicate(true)
+	cold_project["region"] = cold_region
+	var cold_tasks: Array = GrowAlmanac.fall_planting_tasks(cold_project, pack, 2027)
+	report.call("no fall tasks in cold zone", cold_tasks.size() == 0, "size %d" % cold_tasks.size())
 
 func _kind_in(sched: Array, kind: String) -> bool:
 	for t in sched:
