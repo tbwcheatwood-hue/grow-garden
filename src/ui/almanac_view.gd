@@ -1602,15 +1602,15 @@ class AlmanacCanvas extends Control:
 		var top := 28.0
 		var bottom := 8.0
 		var gap := 5.0
-		var cw := (size.x - left - right - gap * float(weeks - 1)) / float(weeks)
-		var ch := (size.y - top - bottom - gap * 5.0) / 6.0
+		var cw := (size.x - left - right - gap * 6.0) / 7.0
+		var ch := (size.y - top - bottom - gap * float(weeks - 1)) / float(weeks)
 		for d in 7:
 			var name_rect := Rect2(left + float(d) * (cw + gap), 0.0, cw, top)
 			_txt("bold", Vector2(name_rect.position.x, 18.0), GrowDates.WEEKDAY_SHORT[(d + 1) % 7].to_upper(), 9, GrowUIKit.C_INK_FAINT, cw, HORIZONTAL_ALIGNMENT_CENTER)
 		for w in weeks:
 			for d in 7:
 				var day_num := w * 7 + d - offset + 1
-				var cell := Rect2(left + float(w) * (cw + gap), top + float(d) * (ch + gap), cw, ch)
+				var cell := Rect2(left + float(d) * (cw + gap), top + float(w) * (ch + gap), cw, ch)
 				var in_month := day_num >= 1 and day_num <= dim
 				var bg := Color("#FBF7EE") if in_month else Color("#F0EADC")
 				if in_month and d >= 5:
