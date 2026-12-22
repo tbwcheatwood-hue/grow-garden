@@ -598,7 +598,7 @@ func refresh() -> void:
 	_baseline = GrowAlmanac.baseline_freeze_dates(project, Grow.region, _year)
 
 	# Main calendar windows from the shared rules engine.
-	var raw_items: Array = GrowAlmanac.almanac_items(project, pack, _year, filters)
+	var raw_items: Array = GrowAlmanac.almanac_items(project, pack, filters.get("bed_id", ""), filters.get("plant_id", ""), filters.get("category", ""), filters.get("kind", ""), filters.get("task_type", ""))
 	var prepared_raw: Array = []
 	var seen_ids: Dictionary = {}
 	var seen_blooms: Dictionary = {}
@@ -641,7 +641,7 @@ func refresh() -> void:
 
 	# Weekly worklist from the rules engine, then apply the same defensive filters.
 	var week_start := _focused_week_start
-	var raw_wl = GrowAlmanac.weekly_worklist(project, pack, WeatherService.snapshot if WeatherService.snapshot is Dictionary else {}, week_start, filters)
+	var raw_wl = GrowAlmanac.weekly_worklist(project, pack, WeatherService.snapshot if WeatherService.snapshot is Dictionary else {}, week_start)
 	var wl: Dictionary = raw_wl.duplicate(true) if raw_wl is Dictionary else {}
 	var wl_items_raw: Array = wl.get("items", []) if wl.get("items") is Array else []
 	var wl_items: Array = []
