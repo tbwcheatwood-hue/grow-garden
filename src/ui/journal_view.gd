@@ -52,7 +52,7 @@ func _build_quick_log() -> void:
 	row.add_child(input)
 	var parse_btn := UIKit.button("Parse with AI", "primary", "sm", 12)
 	parse_btn.pressed.connect(func() -> void:
-		var text := input.text.strip_edges()
+		var text = input.text.strip_edges()
 		if text == "":
 			Grow.show_toast("warning", "Enter text first.")
 			return
@@ -94,7 +94,7 @@ func _build_quick_log() -> void:
 	row.add_child(parse_btn)
 	var lib_btn := UIKit.compact_button("Look up in Library", false, true, 120, 10)
 	lib_btn.pressed.connect(func() -> void:
-		var t := input.text.strip_edges()
+		var t = input.text.strip_edges()
 		if t == "":
 			t = ""
 		Grow.open_library_search(t)
@@ -235,7 +235,7 @@ func _diagnose_photo(path: String) -> void:
 		# optional worklist task
 		var task = n.get("suggested_worklist_task_or_null", null)
 		if task is Dictionary and not task.is_empty():
-			var t := task.duplicate(true)
+			var t = task.duplicate(true)
 			t["id"] = "task_ai_vision_" + str(Time.get_unix_time_from_system())
 			t["status"] = "open"
 			Grow.add_worklist_custom_task(t)
