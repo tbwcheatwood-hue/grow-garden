@@ -7,6 +7,7 @@ const GrowAIActions = preload("res://src/core/ai_actions.gd")
 var _root: VBoxContainer
 var _category: OptionButton
 var _entries_box: VBoxContainer
+var _photo_dialog: FileDialog
 
 func _ready() -> void:
 	UIKit.full_rect(self)
@@ -19,6 +20,14 @@ func _ready() -> void:
 	_build_header()
 	_build_quick_log()
 	_build_add_bar()
+	_photo_dialog = FileDialog.new()
+	_photo_dialog.use_native_dialog = false
+	_photo_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	_photo_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	_photo_dialog.filters = PackedStringArray(["*.png ; PNG", "*.jpg ; JPG", "*.jpeg ; JPEG", "*.webp ; WebP"])
+	_photo_dialog.file_selected.connect(_on_photo_selected)
+	_photo_dialog.canceled.connect(func() -> void: _photo_dialog.hide())
+	add_child(_photo_dialog)
 	_entries_box = UIKit.vbox(6)
 	var scroll := UIKit.scroll_box()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -83,6 +92,12 @@ func _build_quick_log() -> void:
 			Grow.show_toast("error", str(r2.get("message", "Could not add.")))
 	)
 	row.add_child(parse_btn)
+	var diag_btn := UIKit.compact_button("Diagnose photo", false, true, 120, 10)
+	diag_btn.pressed.connect(func() -> void:
+		_photo_dialog.title = "Select a garden photo"
+		_photo_dialog.popup_centered(Vector2i(860, 580))
+	)
+	row.add_child(diag_btn)
 	_root.add_child(row)
 
 func _build_add_bar() -> void:
@@ -156,3 +171,65 @@ func refresh() -> void:
 		)
 		box.add_child(del)
 		_entries_box.add_child(card)
+
+func _on_photo_selected(path: String) -> void:
+	_photo_dialog.hide()
+	await _diagnose_photo(path)
+
+func _diagnose_photo(path: String) -> void:
+	var svc = get_node_or_null("/root/AIService")
+	if svc == null:
+		Grow.show_toast("warning", "AI unavailable.")
+		return
+	var AICfg = preload("res://src/core/ai_config.gd")
+	var c = AICfg.load()
+	if not bool(c.get("enabled", false)):
+		Grow.show_toast("warning", "Enable AI in settings first.")
+		return
+	Grow.show_toast("info", "Diagnosing photo…")
+	var schema := GrowAIActions.schema_vision_triage()
+	var prompt := "You are a plant pathologist. Diagnose pests or disease in this garden photo."
+	var res = await svc.request_vision_json("vision_triage", schema, prompt, path)
+	if not bool(res.get("ok", false)):
+		Grow.show_toast("error", str(res.get("error", "diagnosis failed")))
+		return
+	var v := GrowAIActions.validate_vision_triage(res.get("data", {}))
+	if not bool(v.get("ok", false)):
+		Grow.show_toast("error", str(v.get("error", "invalid result")))
+		return
+	var n: Dictionary = v.get("normalized", {})
+	var diagnosis := str(n.get("diagnosis", ""))
+	var conf := str(n.get("confidence", ""))
+	var sev := str(n.get("severity", ""))
+	var treatments: Array = n.get("organic_treatments", [])
+	var tips: Array = n.get("prevention_tips", [])
+	var notes := "AI diagnosis: %s (confidence %s, severity %s)." % [diagnosis, conf, sev]
+	if treatments.size() > 0:
+		notes += " Treatments: " + ", ".join(treatments)
+	if tips.size() > 0:
+		notes += " Prevention: " + ", ".join(tips)
+	var entry := {
+		"category": "pest_disease",
+		"notes": notes,
+		"date_iso": GrowDates.today_iso(),
+		"bed_id": "",
+		"planting_id": "",
+		"plant_id": "",
+		"harvest_weight_g": null,
+		"germination_pct": null,
+		"photo_paths": [path],
+		"weather_snapshot": {},
+	}
+	var r2 := Grow.add_journal_entry(entry)
+	if bool(r2.get("ok", false)):
+		Grow.show_toast("success", "Diagnosis saved to journal.")
+		refresh()
+		# optional worklist task
+		var task = n.get("suggested_worklist_task_or_null", null)
+		if task is Dictionary and not task.is_empty():
+			var t := task.duplicate(true)
+			t["id"] = "task_ai_vision_" + str(Time.get_unix_time_from_system())
+			t["status"] = "open"
+			Grow.add_worklist_custom_task(t)
+	else:
+		Grow.show_toast("error", str(r2.get("message", "Could not save.")))
