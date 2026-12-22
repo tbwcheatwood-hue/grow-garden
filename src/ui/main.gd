@@ -32,7 +32,6 @@ var _location_dialog: Control
 var _undo_btn: Button
 var _redo_btn: Button
 var _units_btn: Button
-var _theme_btn: Button
 var _save_btn: Button
 var _demo_tag: PanelContainer
 var _demo_label: Label
@@ -72,13 +71,11 @@ func _ready() -> void:
 	Grow.cursor_changed.connect(_on_cursor_changed)
 	Grow.prefs_changed.connect(_on_prefs_changed)
 	Grow.units_changed.connect(_on_units_changed)
-	Grow.theme_changed.connect(_on_theme_changed)
 	Grow.toast_requested.connect(_on_toast_requested)
 	resized.connect(_layout)
 	_layout()
 	_show_screen("today", true)
 	_update_topbar()
-	_apply_theme()
 	call_deferred("_layout")
 
 func _make_background() -> Control:
@@ -169,13 +166,6 @@ func _build_topbar() -> void:
 	_units_btn.tooltip_text = "Switch display units. Stored geometry and records keep their original units."
 	_units_btn.pressed.connect(func() -> void: Grow.set_units("metric" if Grow.units == "imperial" else "imperial"))
 	row.add_child(_units_btn)
-	_theme_btn = UIKit.compact_button("Theme: Daylight", false, true, 120, 11)
-	_theme_btn.tooltip_text = "Switch between Daylight and Dark themes."
-	_theme_btn.pressed.connect(func() -> void:
-		var next := "dark" if str(Grow.prefs.get("theme_id", "daylight")) != "dark" else "daylight"
-		Grow.set_theme(next)
-	)
-	row.add_child(_theme_btn)
 	_save_btn = UIKit.button("Save", "amber", "sm", 12)
 	_save_btn.custom_minimum_size.x = 74
 	_save_btn.tooltip_text = "Save the project (Ctrl+S)"
@@ -454,25 +444,6 @@ func _on_prefs_changed() -> void:
 func _on_units_changed(_units: String) -> void:
 	_update_topbar()
 
-func _on_theme_changed() -> void:
-	_apply_theme()
-	_update_topbar()
-	_refresh_visible()
-
-func _apply_theme() -> void:
-	var dark := str(Grow.prefs.get("theme_id", "daylight")) == "dark"
-	if _theme_btn != null:
-		_theme_btn.text = "Theme: %s" % ("Dark" if dark else "Daylight")
-	# Swap the page background and top bar for a visible theme change.
-	for c in get_children():
-		if c is ColorRect:
-			(c as ColorRect).color = (Color("#121816") if dark else UIKit.C_PAPER)
-	if _topbar != null:
-		var sb := UIKit.stylebox((Color("#0F1A14") if dark else UIKit.C_PANEL), 0, Color(1, 1, 1, 0.06), 0, 0, 0)
-		sb.border_width_bottom = 1
-		sb.border_color = Color(0.85, 0.65, 0.38, 0.35)
-		_topbar.add_theme_stylebox_override("panel", sb)
-
 func _update_topbar() -> void:
 	if _project_btn == null:
 		return
@@ -490,8 +461,6 @@ func _update_topbar() -> void:
 	_undo_btn.tooltip_text = "Undo: %s (Ctrl+Z)" % Grow.undo_label() if Grow.can_undo() else "Nothing to undo"
 	_redo_btn.tooltip_text = "Redo: %s (Ctrl+Shift+Z)" % Grow.redo_label() if Grow.can_redo() else "Nothing to redo"
 	_units_btn.text = "Units: Imperial" if Grow.units == "imperial" else "Units: Metric"
-	if _theme_btn != null:
-		_theme_btn.text = "Theme: Dark" if str(Grow.prefs.get("theme_id", "daylight")) == "dark" else "Theme: Daylight"
 	_save_btn.text = "Save •" if Grow.dirty else "Save"
 	if _location_btn != null:
 		var locname := str(Grow.project.get("location", {}).get("label", Grow.project.get("region", {}).get("label", "Location")))
