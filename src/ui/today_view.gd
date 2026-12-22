@@ -647,6 +647,20 @@ func _on_card_action(action: String, card: Dictionary) -> void:
 				what = "Marked done"
 			"skip":
 				what = "Dismissed" if bool(card.get("fixed", false)) else "Skipped"
+				# Impact preview: count downstream open tasks after this card's window.
+				var end_d := str(card.get("end_date", card.get("start_date", "")))
+				var downstream := 0
+				var sched: Array = GrowAlmanac.build_schedule(Grow.project, Grow.pack, Grow.planning_year())
+				for t in sched:
+					if not (t is Dictionary):
+						continue
+					if str(t.get("status", "open")) != "open":
+						continue
+					var cs := str(t.get("chosen_start", t.get("suggested_start", "")))
+					if cs != "" and end_d != "" and cs > end_d:
+						downstream += 1
+				if downstream > 0:
+					Grow.show_toast("info", "%d later task(s) may shift because of this skip." % downstream)
 			"snooze":
 				what = "Snoozed until tomorrow"
 			"reopen":
