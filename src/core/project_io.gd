@@ -392,10 +392,10 @@ static func _normalize_v2(p: Dictionary) -> Dictionary:
 		if not (out["plan_environment"].get("drip_zones") is Array):
 			out["plan_environment"]["drip_zones"] = []
 	if not (out.get("preferences") is Dictionary):
-		out["preferences"] = {"theme_id": "dark", "units": "imperial"}
+		out["preferences"] = {"theme_id": "daylight", "units": "imperial"}
 	else:
 		if not out["preferences"].has("theme_id"):
-			out["preferences"]["theme_id"] = "dark"
+			out["preferences"]["theme_id"] = "daylight"
 		if not out["preferences"].has("units"):
 			out["preferences"]["units"] = str(out.get("units", "imperial"))
 	var now := _now()

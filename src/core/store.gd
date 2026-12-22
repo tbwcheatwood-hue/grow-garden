@@ -440,6 +440,25 @@ func set_worklist_state(state: Dictionary) -> Dictionary:
 		worklist_changed.emit()
 	return res
 
+func complete_worklist_task(task_id: String) -> Dictionary:
+	var ws: Dictionary = (project.get("worklist_state", {}) as Dictionary).duplicate(true)
+	var r := GrowWorklist.complete_task(project, task_id)
+	if bool(r.get("ok", false)) and r.has("worklist_state"):
+		return set_worklist_state(r.get("worklist_state", {}))
+	return r
+
+func snooze_worklist_task(task_id: String, days: int = 1) -> Dictionary:
+	var r := GrowWorklist.snooze_task(project, task_id, days)
+	if bool(r.get("ok", false)) and r.has("worklist_state"):
+		return set_worklist_state(r.get("worklist_state", {}))
+	return r
+
+func add_worklist_custom_task(task: Dictionary) -> Dictionary:
+	var r := GrowWorklist.add_custom_task(project, task)
+	if bool(r.get("ok", false)) and r.has("worklist_state"):
+		return set_worklist_state(r.get("worklist_state", {}))
+	return r
+
 func set_plan_environment(env: Dictionary) -> Dictionary:
 	var res := execute([{"op": "set_plan_environment", "env": env.duplicate(true)}], "Update plan environment")
 	if bool(res.get("ok", false)):
@@ -517,6 +536,27 @@ func set_task_state(task_id: String, patch: Dictionary) -> Dictionary:
 				st.erase("completed_at")
 		st["updated_at"] = GrowDates.now_local_iso()
 		p["task_states"][task_id] = st
+		# Keep worklist_state in sync so the weekly worklist/export reflects task status.
+		if not (p.get("worklist_state") is Dictionary):
+			p["worklist_state"] = {"completed_ids": {}, "snoozed_until": {}, "custom_tasks": []}
+		var ws: Dictionary = (p["worklist_state"] as Dictionary).duplicate(true)
+		if not (ws.get("completed_ids") is Dictionary):
+			ws["completed_ids"] = {}
+		if not (ws.get("snoozed_until") is Dictionary):
+			ws["snoozed_until"] = {}
+		if patch.has("status"):
+			var stt := str(patch["status"])
+			if stt == "done":
+				ws["completed_ids"][task_id] = GrowDates.now_local_iso()
+			else:
+				ws["completed_ids"].erase(task_id)
+		if patch.has("snoozed_until"):
+			var su := str(patch["snoozed_until"])
+			if su == "":
+				ws["snoozed_until"].erase(task_id)
+			else:
+				ws["snoozed_until"][task_id] = su
+		p["worklist_state"] = ws
 		return true
 	)
 	if bool(res.get("ok", false)):

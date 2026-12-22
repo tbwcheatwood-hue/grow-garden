@@ -104,7 +104,7 @@ static func new_project(project_name: String = "Untitled garden") -> Dictionary:
 		"season_history": [],
 		"worklist_state": {"completed_ids": {}, "snoozed_until": {}, "custom_tasks": []},
 		"plan_environment": {"north_angle_deg": 0.0, "shade_obstacles": [], "drip_zones": []},
-		"preferences": {"theme_id": "dark", "units": "imperial"},
+		"preferences": {"theme_id": "daylight", "units": "imperial"},
 		"weather_cache": null,
 		"provenance": [],
 		"settings": {"sun_shade_modeled_only": true, "offsite_objects": "not modeled"},
