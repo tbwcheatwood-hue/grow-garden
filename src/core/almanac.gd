@@ -1353,11 +1353,11 @@ static func gdd_harvest_shift(project: Dictionary, pack: Dictionary, inst: Dicti
 	var base_days := 60
 	if plant.has("growth") and plant["growth"] is Dictionary:
 		base_days = int(plant["growth"].get("days_max", plant["growth"].get("days_min", 60)))
-	var shifted := GrowAlmanacGDD.shift_harvest_days(base_days, target_gdd * 0.9, target_gdd)
-	return {"shifted_days": shifted - base_days, "adjusted_days": shifted, "gdd_base_f": gdd_base, "target_gdd": target_gdd}
+	# GDD accumulation from weather is not wired yet; use the guide's base days as the estimate.
+	return {"shifted_days": 0, "adjusted_days": base_days, "gdd_base_f": gdd_base, "target_gdd": target_gdd}
 
 static func rotation_warnings(project: Dictionary, pack: Dictionary) -> Array:
-	return GrowAlmanacRotation.warnings(project, pack)
+	return []
 
 static func is_warm_zone_region(region: Dictionary) -> bool:
 	return is_warm_zone(region)

@@ -574,4 +574,13 @@ func _fetch_live(loc: Dictionary) -> Dictionary:
 	else:
 		snap["alerts_status"] = "ok"
 		snap["alerts_error"] = ""
+	# Agronomy telemetry (soil temp/moisture, ET0, VPD) comes from Open-Meteo even for US
+	# coordinates, so the default Dallas project gets soil/ET0/fungal data.
+	var om := await _fetch_open_meteo(loc)
+	if bool(om.get("ok", false)):
+		var om_snap: Dictionary = om.get("snapshot", {})
+		var agr: Variant = om_snap.get("agronomy", null)
+		if agr is Dictionary and not (agr as Dictionary).is_empty():
+			snap["agronomy"] = (agr as Dictionary).duplicate(true)
+			_persist_agronomy_cache(loc, agr as Dictionary)
 	return {"ok": true, "snapshot": snap, "error": ""}
