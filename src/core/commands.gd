@@ -57,6 +57,8 @@ static func _apply_one(p: Dictionary, cmd: Dictionary) -> bool:
 			return _move_plant_instance(p, str(cmd.get("id", "")), cmd.get("to", {}))
 		"remove_plant_instance":
 			return _remove_plant_instance(p, str(cmd.get("id", "")))
+		"set_location":
+			return _set_location(p, cmd.get("location", {}))
 		_:
 			return false
 
@@ -312,3 +314,43 @@ static func _remove_plant_instance(p: Dictionary, id: String) -> bool:
 	p["plant_instances"] = kept
 	p["meta"]["updated_at"] = _now()
 	return true
+
+# ---------------------------------------------------------------------------
+# Location
+# ---------------------------------------------------------------------------
+
+static func _set_location(p: Dictionary, loc) -> bool:
+	if not (loc is Dictionary) or loc.is_empty():
+		return false
+	var l: Dictionary = loc.duplicate(true)
+	if not l.has("id") or str(l.get("id", "")) == "":
+		return false
+	if not _finite_or_str(l.get("lat", 0.0)):
+		return false
+	if not _finite_or_str(l.get("lon", 0.0)):
+		return false
+	p["location"] = l
+	var label := str(l.get("label", ""))
+	if label == "":
+		label = "%s, %s, %s" % [str(l.get("name", "")), str(l.get("admin1", "")), str(l.get("country_code", ""))]
+	var region: Dictionary = {
+		"id": str(l.get("id", "")),
+		"label": label,
+		"hardiness_zone": str(l.get("usda_zone", l.get("hardiness_zone", ""))),
+		"latitude": float(l.get("lat", 0.0)),
+		"longitude": float(l.get("lon", 0.0)),
+		"timezone": str(l.get("timezone", "UTC")),
+		"units_default": str(p.get("region", {}).get("units_default", "imperial")),
+		"admin1": str(l.get("admin1", "")),
+		"country_code": str(l.get("country_code", "")),
+	}
+	p["region"] = region
+	if not (p.get("meta") is Dictionary):
+		p["meta"] = {}
+	p["meta"]["updated_at"] = _now()
+	return true
+
+static func _finite_or_str(v) -> bool:
+	if typeof(v) == TYPE_STRING:
+		return str(v).is_valid_float()
+	return _finite(v)

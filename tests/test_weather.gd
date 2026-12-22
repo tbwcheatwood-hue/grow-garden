@@ -8,7 +8,7 @@ const ALERTS_EMPTY_FIXTURE := "res://assets/data/weather_nws_alerts_empty_fixtur
 const POINTS_FIXTURE := "res://assets/data/weather_nws_points_fixture.json"
 const USER_CACHE := "user://weather_cache.json"
 const TEST_LOCATION := {
-	"region_id": "mn_twin_cities", "label": "Minneapolis, MN (labeled sample location)",
+	"region_id": "dallas_ga", "label": "Minneapolis, MN (labeled sample location)",
 	"latitude": 44.9633, "longitude": -93.2683, "timezone": "America/Chicago",
 }
 
@@ -27,7 +27,7 @@ func _iso_ago(minutes: int) -> String:
 func _fresh_snapshot(parsed_forecast: Dictionary, minutes_ago: int = 0) -> Dictionary:
 	var fetched := _iso_ago(minutes_ago)
 	var f: Dictionary = parsed_forecast.duplicate(true)
-	f["location_key"] = "mn_twin_cities"
+	f["location_key"] = "dallas_ga"
 	f["forecast_url"] = "https://api.weather.gov/gridpoints/MPX/108,71/forecast"
 	f["coverage"] = "point 44.9633,-93.2683; NWS grid MPX 108,71"
 	return GrowWeather.merge_snapshot(f, [], fetched, "2026-12-21")
@@ -260,7 +260,7 @@ func run(report: Callable) -> void:
 		ws.load_cached()
 		report.call("service cache: a young project cache loads as cached, never live", ws.snapshot.get("state", "") == "cached" and not bool(ws.snapshot.get("is_live", true)) and str(ws.snapshot.get("label", "")).begins_with("Cached National Weather Service"), str(ws.snapshot.get("state", "")))
 		report.call("service cache: loaded cache reports age and a refresh prompt", int(ws.snapshot.get("age_minutes", -1)) <= 2 and int(ws.snapshot.get("age_minutes", -1)) >= 0 and str(ws.snapshot.get("error", "")).contains("Loaded from local cache"), str(ws.snapshot.get("error", "")))
-		report.call("service cache: source remains nws and periods are kept", ws.snapshot.get("source", "") == "nws" and ws.snapshot.get("periods", []).size() == 14 and ws.snapshot.get("location_key", "") == "mn_twin_cities", str(ws.snapshot.get("source", "")))
+		report.call("service cache: source remains nws and periods are kept", ws.snapshot.get("source", "") == "nws" and ws.snapshot.get("periods", []).size() == 14 and ws.snapshot.get("location_key", "") == "dallas_ga", str(ws.snapshot.get("source", "")))
 		var old_cache: Dictionary = _fresh_snapshot(parsed, 300)
 		grow.project["weather_cache"] = old_cache.duplicate(true)
 		ws.load_cached()

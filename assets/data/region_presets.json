@@ -1,0 +1,13 @@
+{
+  "presets": [
+    {"id": "dallas_ga", "name": "Dallas", "admin1": "Georgia", "country_code": "US", "lat": 33.9237, "lon": -84.8408, "timezone": "America/New_York", "usda_zone": "8a", "last_spring_frost_md": "04-10", "first_fall_frost_md": "11-05", "climate_source": "preset"},
+    {"id": "atlanta_ga", "name": "Atlanta", "admin1": "Georgia", "country_code": "US", "lat": 33.7490, "lon": -84.3880, "timezone": "America/New_York", "usda_zone": "8a", "last_spring_frost_md": "03-20", "first_fall_frost_md": "11-15", "climate_source": "preset"},
+    {"id": "miami_fl", "name": "Miami", "admin1": "Florida", "country_code": "US", "lat": 25.7617, "lon": -80.1918, "timezone": "America/New_York", "usda_zone": "10b", "last_spring_frost_md": "01-01", "first_fall_frost_md": "12-31", "climate_source": "preset"},
+    {"id": "seattle_wa", "name": "Seattle", "admin1": "Washington", "country_code": "US", "lat": 47.6062, "lon": -122.3321, "timezone": "America/Los_Angeles", "usda_zone": "8b", "last_spring_frost_md": "03-10", "first_fall_frost_md": "11-15", "climate_source": "preset"},
+    {"id": "dallas_tx", "name": "Dallas", "admin1": "Texas", "country_code": "US", "lat": 32.7767, "lon": -96.7970, "timezone": "America/Chicago", "usda_zone": "8a", "last_spring_frost_md": "03-12", "first_fall_frost_md": "11-20", "climate_source": "preset"},
+    {"id": "denver_co", "name": "Denver", "admin1": "Colorado", "country_code": "US", "lat": 39.7392, "lon": -104.9903, "timezone": "America/Denver", "usda_zone": "5b", "last_spring_frost_md": "05-05", "first_fall_frost_md": "10-05", "climate_source": "preset"},
+    {"id": "phoenix_az", "name": "Phoenix", "admin1": "Arizona", "country_code": "US", "lat": 33.4484, "lon": -112.0740, "timezone": "America/Phoenix", "usda_zone": "9b", "last_spring_frost_md": "02-15", "first_fall_frost_md": "12-01", "climate_source": "preset"},
+    {"id": "chicago_il", "name": "Chicago", "admin1": "Illinois", "country_code": "US", "lat": 41.8781, "lon": -87.6298, "timezone": "America/Chicago", "usda_zone": "6a", "last_spring_frost_md": "04-20", "first_fall_frost_md": "10-20", "climate_source": "preset"},
+    {"id": "new_york_ny", "name": "New York", "admin1": "New York", "country_code": "US", "lat": 40.7128, "lon": -74.0060, "timezone": "America/New_York", "usda_zone": "7b", "last_spring_frost_md": "04-05", "first_fall_frost_md": "11-10", "climate_source": "preset"}
+  ]
+}

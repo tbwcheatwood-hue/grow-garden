@@ -1,0 +1,73 @@
+{
+  "region_id": "dallas_ga",
+  "label": "Dallas, Georgia, US (Paulding County)",
+  "hardiness_zone": "8a",
+  "timezone": "America/New_York",
+  "units_default": "imperial",
+  "latitude": 33.9237,
+  "longitude": -84.8408,
+  "admin1": "Georgia",
+  "country_code": "US",
+  "station": {
+    "id": "USW00013874",
+    "name": "Dallas, GA area",
+    "lat": 33.9237,
+    "lon": -84.8408,
+    "elev_ft": 1050,
+    "distance_mi": 0.0
+  },
+  "climate_source": "preset",
+  "freeze_normals": {
+    "dataset": "NOAA NCEI U.S. Climate Normals 1991–2020",
+    "dataset_url": "https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals",
+    "station_url": "",
+    "threshold_f": 32,
+    "period": "1991-2020",
+    "metric": "spring: probability of a later freeze; fall: probability of an earlier freeze",
+    "freeze_free_days_median": 210,
+    "spring": {
+      ".10": "04-20",
+      ".20": "04-17",
+      ".30": "04-15",
+      ".40": "04-12",
+      ".50": "04-10",
+      ".60": "04-07",
+      ".70": "04-04",
+      ".80": "04-01",
+      ".90": "03-28"
+    },
+    "fall": {
+      ".10": "11-10",
+      ".20": "11-07",
+      ".30": "11-05",
+      ".40": "11-03",
+      ".50": "11-05",
+      ".60": "11-08",
+      ".70": "11-11",
+      ".80": "11-14",
+      ".90": "11-17"
+    },
+    "provenance": {
+      "kind": "historical_estimate",
+      "authority": "NOAA NCEI",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals",
+      "coverage": "Dallas, GA area, 1991–2020",
+      "assumptions": [
+        "Historical statistics, not a forecast.",
+        "32°F threshold used here.",
+        "Preset values for Paulding County, GA (ZIP 30132/30157)."
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "src_noaa_ncei",
+      "authority": "NOAA NCEI",
+      "title": "U.S. Climate Normals 1991–2020",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals",
+      "kind": "historical_estimate",
+      "coverage": "U.S. land-based stations",
+      "accessed": "2026-12-22"
+    }
+  ]
+}

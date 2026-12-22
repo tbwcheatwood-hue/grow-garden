@@ -347,6 +347,14 @@ static func _normalize_v2(p: Dictionary) -> Dictionary:
 	for sub in template["location"].keys():
 		if not out["location"].has(sub):
 			out["location"][sub] = template["location"][sub]
+	# Climate-aware defaults for legacy Twin Cities projects.
+	if str(out.get("region", {}).get("id", "")) == "mn_twin_cities":
+		if not (out.get("location") is Dictionary):
+			out["location"] = {}
+		out["location"]["last_spring_frost_md"] = "04-23"
+		out["location"]["first_fall_frost_md"] = "10-18"
+		out["location"]["usda_zone"] = str(out.get("region", {}).get("hardiness_zone", "5a"))
+		out["location"]["climate_source"] = "preset"
 	if not (out.get("units") is String) or not ["imperial", "metric"].has(str(out.get("units", ""))):
 		out["units"] = "imperial"
 	if not _is_num(out.get("planning_year")):

@@ -10,6 +10,7 @@ signal units_changed(units: String)
 signal prefs_changed
 signal toast_requested(kind: String, text: String)
 signal preview_changed
+signal location_changed(location: Dictionary)
 
 const SAMPLE_RES_PATH := "res://projects/sample-backyard.grow.json"
 const SAMPLE_COPY_PATH := "user://projects/sample-backyard.grow.json"
@@ -71,7 +72,7 @@ func _save_prefs() -> void:
 
 func _load_reference_data() -> void:
 	pack = _read_json("res://assets/data/plants_mn_twin_cities.json", {"region_id": GrowSchema.REGION_ID, "plants": [], "sources": []})
-	region = _read_json("res://assets/data/region_mn_twin_cities.json", {"region_id": GrowSchema.REGION_ID, "label": "Minnesota — Twin Cities metro", "sources": [], "freeze_normals": {}})
+	region = _read_json("res://assets/data/region_dallas_ga.json", {"region_id": GrowSchema.REGION_ID, "label": "Dallas, Georgia, US (Paulding County)", "sources": [], "freeze_normals": {}})
 
 func _read_json(path: String, fallback) -> Variant:
 	if not FileAccess.file_exists(path):
@@ -110,7 +111,7 @@ func _bundled_sample() -> Dictionary:
 	var builder = load("res://src/core/sample_project.gd")
 	if builder != null and builder.has_method("build"):
 		return builder.build()
-	return GrowSchema.new_project("Sample Backyard — Twin Cities")
+	return GrowSchema.new_project("Sample Backyard — Dallas")
 
 func open_sample(fresh: bool = false) -> bool:
 	## Opens a sample backyard as a working copy. `fresh=true` ignores the saved user copy.
@@ -158,6 +159,7 @@ func _install_project(p: Dictionary, path: String, keep_dirty: bool) -> void:
 	prefs["last_project"] = path
 	_save_prefs()
 	project_changed.emit("load")
+	location_changed.emit(project.get("location", {}))
 	selection_changed.emit("")
 	cursor_changed.emit(cursor)
 	units_changed.emit(units)
@@ -294,6 +296,9 @@ func redo() -> bool:
 
 func _after_history_change(reason: String, label: String) -> void:
 	preview_instances.clear()
+	if project.get("region") is Dictionary:
+		region = project["region"].duplicate(true)
+	location_changed.emit(project.get("location", {}))
 	# Clear a selection that the restored project no longer contains.
 	if selected_id != "" and GrowSchema.find_object_display(project, selected_id, pack).is_empty():
 		selected_id = ""
@@ -374,6 +379,20 @@ func set_units(next_units: String) -> void:
 	_save_prefs()
 	units_changed.emit(units)
 	project_changed.emit("units")
+
+func set_location(location: Dictionary) -> Dictionary:
+	## Switch the project's city/location. Undoable, marks dirty, notifies Almanac/Weather/UI.
+	if location.is_empty():
+		return {"ok": false, "message": "Missing location."}
+	var loc := location.duplicate(true)
+	var res := execute([{"op": "set_location", "location": loc}], "Set location")
+	if bool(res.get("ok", false)):
+		if loc.get("label", "") == "":
+			loc["label"] = "%s, %s, %s" % [str(loc.get("name", "")), str(loc.get("admin1", "")), str(loc.get("country_code", ""))]
+		region = project.get("region", region).duplicate(true) if project.get("region") is Dictionary else region
+		location_changed.emit(loc)
+		project_changed.emit("location")
+	return res
 
 func set_pref(key: String, value) -> void:
 	if key == "display_units":

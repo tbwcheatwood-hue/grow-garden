@@ -92,8 +92,8 @@ func _ids_mismatch(pack: Dictionary) -> String:
 func _test_freeze(report: Callable, errors: Array, pack: Dictionary, region: Dictionary) -> void:
 	var defaults: Dictionary = GrowAlmanac.baseline_freeze_dates({}, region, 2027)
 	report.call("median freeze labels", defaults.get("source", "") == "historical_estimate", defaults.get("source", ""))
-	report.call("median spring 04-23", defaults.get("spring", "") == "2027-04-23", defaults.get("spring", ""))
-	report.call("median fall 10-18", defaults.get("fall", "") == "2027-10-18", defaults.get("fall", ""))
+	report.call("median spring 04-10", defaults.get("spring", "") == "2027-04-10", defaults.get("spring", ""))
+	report.call("median fall 11-05", defaults.get("fall", "") == "2027-11-05", defaults.get("fall", ""))
 	var manual: Dictionary = GrowAlmanac.baseline_freeze_dates({"location": {"manual_freeze_baseline": {"last_spring": "2027-05-01", "first_fall": "2027-10-01"}}}, region, 2027)
 	report.call("manual override labels", manual.get("source", "") == "manual_baseline", manual.get("source", ""))
 	report.call("manual spring 05-01", manual.get("spring", "") == "2027-05-01", manual.get("spring", ""))

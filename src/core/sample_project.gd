@@ -1,6 +1,6 @@
 extends RefCounted
 class_name GrowSample
-## Builds the original labeled sample backyard for the Twin Cities regional pack.
+## Builds the original labeled sample backyard for the Dallas regional pack.
 ## The bundled copy lives at res://projects/sample-backyard.grow.json.
 ## Yard coordinates: 12 m (east-west) x 9 m (north-south). +X east, +Z south. North is -Z.
 
@@ -25,12 +25,12 @@ static func _obs(id: String, kind: String, inst_id: String, plant_id: String, at
 	}
 
 static func build() -> Dictionary:
-	var p: Dictionary = GrowSchema.new_project("Sample Backyard — Twin Cities")
-	p["id"] = "proj_sample_twincities"
+	var p: Dictionary = GrowSchema.new_project("Sample Backyard — Dallas")
+	p["id"] = "proj_sample_dallas"
 	p["is_sample"] = true
 	p["planning_year"] = 2027
 	p["provenance"] = [
-		{"kind": "model", "authority": "G.R.O.W. sample", "title": "Original sample backyard", "url": "", "coverage": "Twin Cities metro, Minnesota", "assumptions": ["A 12 m x 9 m yard designed for this app. It is not a survey of a real property."]},
+		{"kind": "model", "authority": "G.R.O.W. sample", "title": "Original sample backyard", "url": "", "coverage": "Dallas, Georgia, US (Paulding County)", "assumptions": ["A 12 m x 9 m yard designed for this app. It is not a survey of a real property."]},
 		{"kind": "historical_estimate", "authority": "NOAA NCEI U.S. Climate Normals 1991–2020", "title": "Annual/seasonal normals, station USW00014922", "url": "https://www.ncei.noaa.gov/data/normals-annualseasonal/1991-2020/access/USW00014922.csv", "coverage": "Minneapolis/St Paul AP, 1991–2020", "assumptions": ["Freeze statistics are historical probabilities, not forecasts."]},
 	]
 

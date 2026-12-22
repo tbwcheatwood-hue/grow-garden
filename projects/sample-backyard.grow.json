@@ -134,17 +134,20 @@
       "z": 0.25
     }
   ],
-  "id": "proj_sample_twincities",
+  "id": "proj_sample_dallas",
   "is_sample": true,
   "location": {
-    "label": "Minneapolis, MN (labeled sample location)",
-    "latitude": 44.9633,
-    "longitude": -93.2683,
+    "climate_source": "preset",
+    "first_fall_frost_md": "11-05",
+    "label": "Dallas, Georgia, US (Paulding County)",
+    "last_spring_frost_md": "04-10",
+    "latitude": 33.9237,
+    "longitude": -84.8408,
     "manual_freeze_baseline": null,
     "mode": "demo",
-    "station_distance_mi": 6.0,
-    "station_id": "USW00014922",
-    "station_name": "Minneapolis/St Paul AP"
+    "timezone": "America/New_York",
+    "user_overrides": null,
+    "usda_zone": "8a"
   },
   "meta": {
     "app_version": "0.1.0",
@@ -153,7 +156,7 @@
     "original_schema": 2,
     "updated_at": "2026-12-21T01:55:48-05:00"
   },
-  "name": "Sample Backyard — Twin Cities",
+  "name": "Sample Backyard — Dallas",
   "observations": [
     {
       "created_at": "2026-12-20T12:00:00-06:00",
@@ -568,7 +571,7 @@
         "A 12 m x 9 m yard designed for this app. It is not a survey of a real property."
       ],
       "authority": "G.R.O.W. sample",
-      "coverage": "Twin Cities metro, Minnesota",
+      "coverage": "Dallas, Georgia, US (Paulding County)",
       "kind": "model",
       "title": "Original sample backyard",
       "url": ""
@@ -585,12 +588,14 @@
     }
   ],
   "region": {
-    "hardiness_zone": "5a",
-    "id": "mn_twin_cities",
-    "label": "Minnesota — Twin Cities metro",
-    "latitude": 44.9633,
-    "longitude": -93.2683,
-    "timezone": "America/Chicago",
+    "admin1": "Georgia",
+    "country_code": "US",
+    "hardiness_zone": "8a",
+    "id": "dallas_ga",
+    "label": "Dallas, Georgia, US (Paulding County)",
+    "latitude": 33.9237,
+    "longitude": -84.8408,
+    "timezone": "America/New_York",
     "units_default": "imperial"
   },
   "schema_version": 2,

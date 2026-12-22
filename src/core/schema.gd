@@ -8,7 +8,7 @@ const SUBTITLE := "Garden Resource and Organization Workspace"
 const SLUG := "grow-garden"
 const APP_VERSION := "0.1.0"
 const SCHEMA_VERSION := 2
-const REGION_ID := "mn_twin_cities"
+const REGION_ID := "dallas_ga"
 
 const TASK_KINDS := ["start_indoors", "harden_off", "transplant", "direct_sow", "succession_sow", "harvest", "care", "bloom"]
 const OBSERVATION_KINDS := ["sow", "transplant", "first_bloom", "harvest", "frost", "soil", "note"]
@@ -71,13 +71,19 @@ static func new_project(project_name: String = "Untitled garden") -> Dictionary:
 		"is_sample": false,
 		"brand": {"app": BRAND, "subtitle": SUBTITLE},
 		"region": {
-			"id": REGION_ID, "label": "Minnesota — Twin Cities metro", "hardiness_zone": "5a",
-			"latitude": 44.9633, "longitude": -93.2683, "timezone": "America/Chicago", "units_default": "imperial",
+			"id": REGION_ID, "label": "Dallas, Georgia, US (Paulding County)", "hardiness_zone": "8a",
+			"latitude": 33.9237, "longitude": -84.8408, "timezone": "America/New_York", "units_default": "imperial",
+			"admin1": "Georgia", "country_code": "US",
 		},
 		"location": {
-			"mode": "demo", "label": "Minneapolis, MN (labeled sample location)",
-			"latitude": 44.9633, "longitude": -93.2683,
-			"station_id": "USW00014922", "station_name": "Minneapolis/St Paul AP", "station_distance_mi": 6.0,
+			"mode": "demo", "label": "Dallas, Georgia, US (Paulding County)",
+			"latitude": 33.9237, "longitude": -84.8408,
+			"timezone": "America/New_York",
+			"usda_zone": "8a",
+			"last_spring_frost_md": "04-10",
+			"first_fall_frost_md": "11-05",
+			"climate_source": "preset",
+			"user_overrides": null,
 			"manual_freeze_baseline": null,
 		},
 		"units": "imperial",

@@ -4,6 +4,7 @@ extends Control
 
 const UIKit = preload("res://src/ui/uikit.gd")
 const BrandMark = preload("res://src/ui/brand_mark.gd")
+const LocationPicker = preload("res://src/ui/location_picker.gd")
 
 const TOPBAR_H := 74.0
 const VIEW_SCRIPTS := {
@@ -26,6 +27,8 @@ var _content: Control
 var _brand: Control
 var _project_btn: Button
 var _project_sub: Label
+var _location_btn: Button
+var _location_dialog: Control
 var _undo_btn: Button
 var _redo_btn: Button
 var _units_btn: Button
@@ -59,6 +62,9 @@ func _ready() -> void:
 	_build_toast()
 	_build_help()
 	_build_dialogs()
+	_location_dialog = LocationPicker.new()
+	_location_dialog.visible = false
+	add_child(_location_dialog)
 	Grow.screen_changed.connect(_on_screen_changed)
 	Grow.project_changed.connect(_on_project_changed)
 	Grow.selection_changed.connect(_on_selection_changed)
@@ -122,6 +128,11 @@ func _build_topbar() -> void:
 	_project_sub.clip_text = true
 	project_box.add_child(_project_sub)
 	row.add_child(project_box)
+
+	_location_btn = UIKit.compact_button("Location  ▾", false, true, 150, 11)
+	_location_btn.tooltip_text = "Search and switch city / microclimate"
+	_location_btn.pressed.connect(_toggle_location_dialog)
+	row.add_child(_location_btn)
 
 	row.add_child(UIKit.spacer())
 	var tabs := UIKit.hbox(4)
@@ -317,6 +328,11 @@ func _on_file_dialog_selected(path: String) -> void:
 		Grow.save_project_as(path)
 	_file_dialog.hide()
 
+func _toggle_location_dialog() -> void:
+	if _location_dialog == null:
+		return
+	_location_dialog.visible = not _location_dialog.visible
+
 func _toggle_help() -> void:
 	_help_overlay.visible = not _help_overlay.visible
 	if _help_overlay.visible and _help_overlay.get_child_count() > 1:
@@ -446,6 +462,11 @@ func _update_topbar() -> void:
 	_redo_btn.tooltip_text = "Redo: %s (Ctrl+Shift+Z)" % Grow.redo_label() if Grow.can_redo() else "Nothing to redo"
 	_units_btn.text = "Units: Imperial" if Grow.units == "imperial" else "Units: Metric"
 	_save_btn.text = "Save •" if Grow.dirty else "Save"
+	if _location_btn != null:
+		var locname := str(Grow.project.get("location", {}).get("label", Grow.project.get("region", {}).get("label", "Location")))
+		if locname.length() > 22:
+			locname = locname.substr(0, 21) + "…"
+		_location_btn.text = locname + "  ▾"
 	_demo_tag.visible = GrowDates.demo_clock_active()
 	if _demo_tag.visible:
 		_demo_label.text = "DEMO CLOCK · %s" % GrowDates.format_short(Grow.today).to_upper()

@@ -7,7 +7,7 @@ editable backyard in 3D, and a practical field journal in one workspace.
 
 ## The demo in ten seconds
 
-Open the labeled sample backyard, **Sample Backyard — Twin Cities**. G.R.O.W. flags a
+Open the labeled sample backyard, **Sample Backyard — Dallas**. G.R.O.W. flags a
 **modeled late-summer bloom gap** in the front pollinator border.
 
 Click the card and G.R.O.W. jumps to that bed and week. Two region-appropriate perennials are listed
@@ -80,7 +80,7 @@ forecast is a scenario, not hidden live data.
 
 This first release is labeled for one region.
 
-- **Region:** Minnesota — Twin Cities metro, USDA 5a.
+- **Region:** Dallas, Georgia, US (Paulding County), USDA 8a.
 - **Station (historical normals):** NOAA NCEI U.S. Climate Normals 1991–2020, station USW00014922
   (Minneapolis/St Paul AP). Freeze statistics are historical estimates, not forecasts.
 - **Live forecasts and alerts:** National Weather Service API.
@@ -94,7 +94,7 @@ such. Bloom ranges are regional estimates, not site-specific forecasts.
 
 ## Data files
 
-- `assets/data/region_mn_twin_cities.json` — region record, station, freeze normals, source list.
+- `assets/data/region_dallas_ga.json` — region record, station, freeze normals, source list.
 - `assets/data/plants_mn_twin_cities.json` — curated regional pack (24 plants), with fields for
   species/cultivar, native status, suitability, mature size, spacing, light, hardiness, growth,
   bloom or seedhead, harvest, rules, and provenance.

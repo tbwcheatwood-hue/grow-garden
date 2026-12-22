@@ -61,7 +61,7 @@ func _test_worklist(project: Dictionary, report: Callable, errors: Array, pack: 
 	var weather := GrowWeather.sample_snapshot({}, week_start, "cold_snap")
 	var wl := GrowAlmanac.weekly_worklist(project, pack, weather, week_start)
 	report.call("worklist week_start", wl.get("week_start", "") == week_start, wl.get("week_start", ""))
-	report.call("worklist region_label", wl.get("region_label", "") == "Minnesota — Twin Cities metro", wl.get("region_label", ""))
+	report.call("worklist region_label", wl.get("region_label", "") == "Dallas, Georgia, US (Paulding County)", wl.get("region_label", ""))
 	report.call("worklist units imperial", wl.get("units", "") == "imperial", wl.get("units", ""))
 	report.call("worklist generated_at set", not wl.get("generated_at", "").is_empty(), wl.get("generated_at", ""))
 	report.call("worklist has items", wl.get("items", []).size() > 0, "size %d" % wl.get("items", []).size())

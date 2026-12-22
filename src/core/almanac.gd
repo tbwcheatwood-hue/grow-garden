@@ -10,7 +10,7 @@ class_name GrowAlmanac
 ## - Manually entered baseline overrides historical median and is labeled manual_baseline.
 ## - Bloom windows for sample established perennials are modeled in the instance planted_year; do not pretend 2027 bloom occurred.
 
-const REGION_FIXTURE_PATH := "res://assets/data/region_mn_twin_cities.json"
+const REGION_FIXTURE_PATH := "res://assets/data/region_dallas_ga.json"
 const PACK_FIXTURE_PATH := "res://assets/data/plants_mn_twin_cities.json"
 
 static func _str(value: Variant) -> String:
@@ -96,10 +96,31 @@ static func load_pack() -> Dictionary:
 	return _read_json(PACK_FIXTURE_PATH, {"region_id": GrowSchema.REGION_ID, "plants": [], "sources": []})
 
 static func load_region() -> Dictionary:
-	return _read_json(REGION_FIXTURE_PATH, {"region_id": GrowSchema.REGION_ID, "label": "Minnesota — Twin Cities metro", "sources": [], "freeze_normals": {}})
+	return _read_json(REGION_FIXTURE_PATH, {"region_id": GrowSchema.REGION_ID, "label": "Dallas, Georgia, US (Paulding County)", "sources": [], "freeze_normals": {}})
 
 static func baseline_freeze_dates(project: Dictionary, region: Dictionary, year: int) -> Dictionary:
-	var manual = project.get("location", {}).get("manual_freeze_baseline")
+	var loc: Dictionary = project.get("location", {})
+	# New location schema: explicit frost dates on the location object.
+	var loc_spring: String = str(loc.get("last_spring_frost_md", ""))
+	var loc_fall: String = str(loc.get("first_fall_frost_md", ""))
+	if loc_spring != "" and loc_fall != "" and str(loc.get("climate_source", "")) != "":
+		var last : String = _date(loc_spring, year)
+		var first : String = _date(loc_fall, year)
+		var prov: Dictionary = {
+			"kind": "preset",
+			"authority": "Location preset",
+			"url": "",
+			"station_url": "",
+			"coverage": "Location " + str(loc.get("label", "")),
+			"observed_at": "",
+			"issued_at": "",
+			"valid_from": last,
+			"valid_until": first,
+			"fetched_at": "",
+			"assumptions": ["Preset frost dates for the active location."]
+		}
+		return {"spring": last, "fall": first, "source": "preset", "provenance": prov}
+	var manual = loc.get("manual_freeze_baseline")
 	if manual is Dictionary and str(manual.get("last_spring", "")) != "" and str(manual.get("first_fall", "")) != "":
 		var last_md : String = str(manual.get("last_spring"))
 		var first_md : String = str(manual.get("first_fall"))
@@ -634,6 +655,12 @@ static func _candidate_plants(project: Dictionary, pack: Dictionary, gap_start: 
 		var suitability: Dictionary = plant.get("suitability", {})
 		if str(suitability.get("level", "")) != "recommended" and str(suitability.get("level", "")) != "suitable":
 			continue
+		# Zone-tagged catalog: if a plant declares hardiness_zones, only offer it in matching zones.
+		var plant_zones: Array = plant.get("hardiness_zones", []) if plant.get("hardiness_zones") is Array else []
+		if not plant_zones.is_empty():
+			var region_zone := str(region.get("hardiness_zone", ""))
+			if not plant_zones.has(region_zone):
+				continue
 		var window : Dictionary = _order(str(bl_rule.get("start_md", "01-01")), str(bl_rule.get("end_md", "12-31")), year)
 		var bloom_start : String = window.get("start", "")
 		var bloom_end : String = window.get("end", "")
@@ -1108,14 +1135,14 @@ static func weekly_worklist(project: Dictionary, pack: Dictionary, weather_snaps
 				"actions": ["open"],
 				"primary_action": "open"
 			})
-	var notes := "Generated from the Twin Cities regional pack and the sample backyard. No live forecast is used unless weather is live. Timing is regional and model-based."
+	var notes := "Generated from the active regional pack and the sample backyard. No live forecast is used unless weather is live. Timing is regional and model-based."
 	var forecast_label := ""
 	var forecast_issue_time := ""
 	if not weather_snapshot.is_empty() and str(weather_snapshot.get("status", "")) == "live":
 		forecast_label = str(weather_snapshot.get("label", ""))
 		forecast_issue_time = str(weather_snapshot.get("issue_time", ""))
 	return {
-		"region_label": str(region.get("label", "Minnesota — Twin Cities metro")),
+		"region_label": str(region.get("label", "Dallas, Georgia, US (Paulding County)")),
 		"units": str(region.get("units_default", "imperial")),
 		"generated_at": today + "T00:00:00-06:00",
 		"week_start": week_start,

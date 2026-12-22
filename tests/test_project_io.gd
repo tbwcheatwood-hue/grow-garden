@@ -67,7 +67,7 @@ func run(report: Callable) -> void:
 	report.call("save: overwrite succeeds", bool(r2.get("ok", false)), str(r2.get("message", "")))
 	report.call("save: backup kept before overwrite", FileAccess.file_exists(IO.global_path(p1 + ".bak")))
 	var bak_parsed = JSON.parse_string(_read_text(p1 + ".bak"))
-	report.call("save: backup contains the previous version", bak_parsed is Dictionary and str(bak_parsed.get("name")) == "Sample Backyard — Twin Cities", str(bak_parsed.get("name")) if bak_parsed is Dictionary else "bad backup")
+	report.call("save: backup contains the previous version", bak_parsed is Dictionary and str(bak_parsed.get("name")) == "Sample Backyard — Dallas", str(bak_parsed.get("name")) if bak_parsed is Dictionary else "bad backup")
 	var l2: Dictionary = IO.load_path(p1)
 	report.call("load: reopened file has the new name", bool(l2.get("ok", false)) and str(l2["project"]["name"]) == "Renamed For Backup Test")
 
