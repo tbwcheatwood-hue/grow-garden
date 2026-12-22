@@ -50,9 +50,15 @@ XDG_DATA_HOME=$(mktemp -d) timeout 180 bash scripts/smoke_test.sh
   paths, fences, trellises, and plants. Snapping, selection, undo/redo, save/reopen, season scrubber,
   named viewpoints, a jump-to-bed list, and a locked A/B comparison. Planning preset and Showcase
   preset. Clean PNG Photo Mode after the interactive tour.
-- **Field Journal & Plant Library** — record actual sowing, transplant, first bloom, harvest, frost,
-  soil readings, and notes with their real observation time and units. Compare planned vs observed
-  when there are enough comparable records. Plant cards separate user overrides from the source record.
+- **Field Journal** — record actual sowing, transplant, first bloom, harvest, frost, soil readings,
+  and notes with their real observation time and units. Compare planned vs observed when there are
+  enough comparable records. Plant cards separate user overrides from the source record.
+- **Library** — offline searchable encyclopedia of gardening and farming: 10 domains (crops and
+  orchards, companions and guilds, cover crops and rotation, propagation, pruning and seeds, soil and
+  amendments, pests, diseases and IPM, irrigation and climate, livestock and pollinators, harvest,
+  preservation and storage, farming systems and guides). Includes symptom diagnosis, bookmarks, notes,
+  and built-in field calculators (raised bed soil, compost C:N, fertilizer rate, cover crop seed,
+  irrigation and rainwater, poultry space and feed).
 
 ## Bootstrapping
 
@@ -121,7 +127,7 @@ such. Bloom ranges are regional estimates, not site-specific forecasts.
 - `src/core/weather.gd` and `src/core/weather_service.gd` — weather parsing, cache, and honest
   offline/sample behavior.
 - `src/core/store.gd` (`Grow` autoload) — the single project dictionary and the commands that edit it.
-- `src/ui/` — Today, Almanac, Studio, Journal & Library.
+- `src/ui/` — Today, Almanac, Studio, Library, Journal.
 - `src/plan/plan_editor.gd` — 2D plan editor.
 - `src/scene/` — the 3D garden scene.
 

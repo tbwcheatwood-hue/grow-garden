@@ -126,6 +126,14 @@ static func _strip_think(s: String) -> String:
 		out = out.substr(0, i) + out.substr(j + 8)
 	return out
 
+static func library_context(query: String, limit: int = 3, max_chars: int = 2400) -> String:
+	var db = load("res://src/core/library_db.gd")
+	if db == null:
+		return ""
+	if db.has_method("search_for_ai_context"):
+		return str(db.search_for_ai_context(query, limit, max_chars))
+	return ""
+
 static func compute_briefing_hash(project: Dictionary, weather_state: Dictionary, worklist_items: Array) -> String:
 	var key := str(project.get("id","")) + "|" + GrowDates.today_iso() + "|" + JSON.stringify(weather_state) + "|" + str(worklist_items.size())
 	# simple hash via Godot's hash? Use md5

@@ -13,6 +13,7 @@ const VIEW_SCRIPTS := {
 	"today": "res://src/ui/today_view.gd",
 	"almanac": "res://src/ui/almanac_view.gd",
 	"studio": "res://src/ui/studio_view.gd",
+	"library": "res://src/ui/library_view.gd",
 	"journal": "res://src/ui/journal_view.gd",
 	"worklist": "res://src/ui/worklist_view.gd",
 }
@@ -20,7 +21,8 @@ const VIEW_LABELS := [
 	{"key": "today", "label": "Today"},
 	{"key": "almanac", "label": "Almanac"},
 	{"key": "studio", "label": "Studio"},
-	{"key": "journal", "label": "Journal & Library"},
+	{"key": "library", "label": "Library"},
+	{"key": "journal", "label": "Journal"},
 	{"key": "worklist", "label": "Worklist"},
 ]
 
@@ -370,6 +372,18 @@ func _toggle_ai_settings() -> void:
 	if _ai_settings == null:
 		return
 	_ai_settings.visible = not _ai_settings.visible
+
+func open_library_entry(entry_id: String) -> void:
+	Grow.set_screen("library")
+	var v = views.get("library")
+	if v != null and v.has_method("open_entry"):
+		v.call_deferred("open_entry", entry_id)
+
+func open_library_search(query: String) -> void:
+	Grow.set_screen("library")
+	var v = views.get("library")
+	if v != null and v.has_method("open_search"):
+		v.call_deferred("open_search", query)
 
 # ---------------------------------------------------------------------------
 # Layout and refresh

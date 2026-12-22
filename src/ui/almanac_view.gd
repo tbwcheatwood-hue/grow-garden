@@ -613,6 +613,9 @@ func _build_header() -> Control:
 	trad_btn.tooltip_text = "Optional visual layer: calculated Moon phases and labeled traditional notes. It never changes planting windows, readings or alerts."
 	trad_btn.pressed.connect(_toggle_traditions)
 	brow.add_child(trad_btn)
+	var lib_btn := UIKit.compact_button("Library", false, false, 0, 10)
+	lib_btn.pressed.connect(func() -> void: Grow.open_library_search(""))
+	brow.add_child(lib_btn)
 	right.add_child(brow)
 	var bline := UIKit.label("Median baseline: last spring freeze %s · first fall freeze %s" % [GrowDates.format_day_month(str(_baseline.get("spring", ""))), GrowDates.format_day_month(str(_baseline.get("fall", "")))], 10, UIKit.C_INK_SOFT, "regular")
 	bline.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

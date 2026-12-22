@@ -319,7 +319,7 @@ func _after_history_change(reason: String, label: String) -> void:
 # ---------------------------------------------------------------------------
 
 func set_screen(next_screen: String) -> void:
-	if not ["today", "almanac", "studio", "journal"].has(next_screen):
+	if not ["today", "almanac", "studio", "library", "journal"].has(next_screen):
 		return
 	if screen == next_screen:
 		return
@@ -361,7 +361,7 @@ func open_object(id: String, date: String = "", target_screen: String = "studio"
 	if info.is_empty():
 		show_toast("warning", "This card points to an item that is no longer in the project. Nothing was opened. Use the almanac or plan to pick a current item.")
 		return false
-	if not ["today", "almanac", "studio", "journal"].has(target_screen):
+	if not ["today", "almanac", "studio", "library", "journal"].has(target_screen):
 		target_screen = "studio"
 	if GrowDates.is_valid_date(date):
 		set_cursor(date, "card")

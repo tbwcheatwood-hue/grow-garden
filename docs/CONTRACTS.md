@@ -341,3 +341,12 @@ Atomic save semantics (temp → flush → read-back → rename with .bak) are un
 - Endpoints: LM Studio native `/api/v1/models`, `/api/v1/models/load`, `/api/v1/models/unload`, `/api/v1/chat`; fallback `/api/v0/models`, then `/v1/models` and `/v1/chat/completions`.
 - AIService (`src/core/ai_service.gd`) streams via HTTPClient with SSE parsing; structured output uses `/v1/chat/completions` with `response_format` json_schema.
 - Action validators in `src/core/ai_actions.gd`: bed_layout_proposal, journal_quick_log, vision_triage. All LLM output is validated before mutation; mutations go through `Grow.execute`/commands.
+
+## 11. Library (offline reference)
+
+- Library is a separate top-level tab from Journal and Almanac. Almanac = when, Journal = your records, Library = how & why.
+- Data lives in modular packs under `assets/data/library/` with `library_manifest.json` index. Lazy-loaded; never parsed at boot.
+- Schema: `src/core/library_schema.gd` (`GrowLibrarySchema`). Entry fields: id, category (10 domains), subcategory, title, subtitle, scientific_name, aliases, summary, tags, symptoms, usda_zones, seasons, scale, evidence_tier, quick_specs, sections, actionable_steps, warnings, related_ids, linked_plant_ids, calculator_id, sources.
+- DB: `src/core/library_db.gd` (`GrowLibraryDB`). Inverted search index (title/aliases/symptoms/tags/summary/sections). Faceted filters: query, category, subcategory, scale, season, match_active_zone, bookmarked_only, evidence_tier. Symptom diagnostic lookup. `search_for_ai_context(query, limit, max_chars)`.
+- User data (bookmarks, recent, notes, pins) persists in `user://library_user_data.json` (global across projects).
+- Cross-links (related_ids, linked_plant_ids) must resolve to real entry IDs (validated by `scripts/validate_library.gd`).

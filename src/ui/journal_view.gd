@@ -92,6 +92,14 @@ func _build_quick_log() -> void:
 			Grow.show_toast("error", str(r2.get("message", "Could not add.")))
 	)
 	row.add_child(parse_btn)
+	var lib_btn := UIKit.compact_button("Look up in Library", false, true, 120, 10)
+	lib_btn.pressed.connect(func() -> void:
+		var t := input.text.strip_edges()
+		if t == "":
+			t = "symptom"
+		Grow.open_library_search(t)
+	)
+	row.add_child(lib_btn)
 	var diag_btn := UIKit.compact_button("Diagnose photo", false, true, 120, 10)
 	diag_btn.pressed.connect(func() -> void:
 		_photo_dialog.title = "Select a garden photo"

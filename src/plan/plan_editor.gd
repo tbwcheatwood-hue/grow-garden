@@ -275,6 +275,7 @@ func _build_overlays() -> void:
 	_add_tool_button("add_fence", "Add fence", 80, "Place a new cedar fence run in a free spot.")
 	_add_tool_button("add_plant", "Add plant", 84, "Add a plant from the regional pack into a selected bed.")
 	_add_tool_button("ai_plan", "AI plan bed", 92, "Generate a bed layout with AI and preview it before applying.")
+	_add_tool_button("library", "Library", 70, "Open the gardening reference library.")
 	var sep := ColorRect.new()
 	sep.color = Color(1, 1, 1, 0.14)
 	sep.custom_minimum_size = Vector2(1, 24)
@@ -504,6 +505,8 @@ func _on_tool_pressed(key: String) -> void:
 			_open_add_plant_popup()
 		"ai_plan":
 			_open_ai_plan_popup()
+		"library":
+			Grow.open_library_search("")
 
 func _find_free_spot(template: Dictionary, collection: String) -> Dictionary:
 	## Scans a 0.25 m grid for a spot where the new object does not overlap beds/hardscape.

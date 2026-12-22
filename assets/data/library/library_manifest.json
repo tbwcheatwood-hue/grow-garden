@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "agronomy_plant_science",
+      "title": "Crops & Orchards",
+      "icon": "sprout",
+      "pack_path": "res://assets/data/library/crops_and_orchards.json",
+      "entry_count": 17
+    },
+    {
+      "id": "companions_guilds",
+      "title": "Companions & Guilds",
+      "icon": "link",
+      "pack_path": "res://assets/data/library/companions_and_guilds.json",
+      "entry_count": 15
+    },
+    {
+      "id": "cover_crops_rotation",
+      "title": "Cover Crops & Rotation",
+      "icon": "rotate",
+      "pack_path": "res://assets/data/library/cover_crops_and_rotation.json",
+      "entry_count": 15
+    },
+    {
+      "id": "propagation_pruning_seeds",
+      "title": "Propagation, Pruning & Seeds",
+      "icon": "scissors",
+      "pack_path": "res://assets/data/library/propagation_pruning_seeds.json",
+      "entry_count": 15
+    },
+    {
+      "id": "soil_amendments",
+      "title": "Soil & Amendments",
+      "icon": "layers",
+      "pack_path": "res://assets/data/library/soil_and_amendments.json",
+      "entry_count": 14
+    },
+    {
+      "id": "pests_diseases_ipm",
+      "title": "Pests, Diseases & IPM",
+      "icon": "bug",
+      "pack_path": "res://assets/data/library/pests_diseases_ipm.json",
+      "entry_count": 16
+    },
+    {
+      "id": "irrigation_climate",
+      "title": "Irrigation & Climate",
+      "icon": "droplet",
+      "pack_path": "res://assets/data/library/irrigation_and_climate.json",
+      "entry_count": 13
+    },
+    {
+      "id": "livestock_pollinators",
+      "title": "Livestock & Pollinators",
+      "icon": "bee",
+      "pack_path": "res://assets/data/library/livestock_and_pollinators.json",
+      "entry_count": 12
+    },
+    {
+      "id": "harvest_preservation_storage",
+      "title": "Harvest, Preservation & Storage",
+      "icon": "jar",
+      "pack_path": "res://assets/data/library/harvest_preservation_storage.json",
+      "entry_count": 12
+    },
+    {
+      "id": "farming_systems_guides",
+      "title": "Farming Systems & Guides",
+      "icon": "book",
+      "pack_path": "res://assets/data/library/farming_systems_and_guides.json",
+      "entry_count": 13
+    }
+  ]
+}
