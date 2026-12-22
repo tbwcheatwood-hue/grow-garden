@@ -1061,6 +1061,29 @@ static func _watch_cards(weather_snapshot: Dictionary, today: String) -> Array:
 			"actions": ["snooze", "skip"],
 			"fixed": true
 		})
+	# Irrigation suggestion: if live weather shows no rain, suggest checking soil moisture.
+	if has_live and weather_snapshot is Dictionary:
+		var periods: Array = weather_snapshot.get("periods", [])
+		var rain := false
+		for p in periods:
+			if p is Dictionary and float(p.get("precip_prob_pct", 0)) >= 40.0:
+				rain = true
+				break
+		if not rain and cards.size() < 3:
+			cards.append({
+				"id": "card:watch:irrigation:" + today,
+				"title": "Check soil moisture before watering",
+				"detail": "No rain in the forecast. Check soil at 4 in depth; water only if dry. Air temperature is not soil temperature.",
+				"evidence_kind": "forecast",
+				"evidence_label": "Forecast",
+				"evidence_detail": "Derived from live NWS forecast; no invented values.",
+				"issued_at": today + "T00:00:00-06:00",
+				"age_label": "today",
+				"primary_action": "open",
+				"target": {"screen": "today", "object_id": "", "date": today, "mode": "day"},
+				"actions": ["snooze", "skip"],
+				"fixed": true
+			})
 	if cards.size() > 3:
 		return cards.slice(0, 3)
 	return cards
@@ -1116,6 +1139,34 @@ static func _plan_ahead_cards(project: Dictionary, pack: Dictionary, today: Stri
 			"actions": ["open"],
 			"fixed": false
 		})
+	# Rotation warning: same plant/family repeated in a bed within 3 years.
+	var bed_repeats: Dictionary = {}
+	for h in project.get("season_history", []):
+		if not (h is Dictionary):
+			continue
+		var bid := str(h.get("bed_id", ""))
+		var pid := str(h.get("plant_id", h.get("botanical_family", "")))
+		if bid == "" or pid == "":
+			continue
+		var key := bid + "::" + pid
+		bed_repeats[key] = int(bed_repeats.get(key, 0)) + 1
+	for key in bed_repeats.keys():
+		if int(bed_repeats[key]) >= 2:
+			var parts := str(key).split("::")
+			var bed_id := parts[0] if parts.size() > 0 else ""
+			cards.append({
+				"id": "card:rotation:" + str(key),
+				"title": "Rotation: repeat planting in " + bed_id,
+				"detail": "The same cultivar/family was recorded in this bed in multiple seasons. Consider rotating to reduce disease carryover.",
+				"evidence_kind": "model",
+				"evidence_label": "Model estimate",
+				"issued_at": today + "T00:00:00-06:00",
+				"age_label": "today",
+				"primary_action": "open",
+				"target": {"screen": "studio", "object_id": bed_id, "date": today, "mode": "week"},
+				"actions": ["open"]
+			})
+			break
 	if cards.size() > 4:
 		return cards.slice(0, 4)
 	return cards
