@@ -1,4 +1,3 @@
-extends RefCounted
 class_name GrowAlmanac
 ## G.R.O.W. calendar rules engine. One calendar rules engine. Views do not reimplement truth here.
 ##
@@ -32,17 +31,19 @@ static func _num(value, fallback: int = 0) -> int:
 		return int(value.strip_edges())
 	return fallback
 
-static func _read_json(path: String, fallback) -> Variant:
+static func _read_json(path: String, fallback: Dictionary) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return fallback
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return fallback
-	var parsed = JSON.parse_string(f.get_as_text())
+	var parsed : Variant = JSON.parse_string(f.get_as_text())
 	f.close()
 	if parsed == null:
 		return fallback
-	return parsed
+	if parsed is Dictionary:
+		return parsed
+	return {}
 
 static func _date(md: String, year: int) -> String:
 	var parts: Array = md.split("-")
@@ -120,10 +121,10 @@ static func baseline_freeze_dates(project: Dictionary, region: Dictionary, year:
 		var prov_ret : Dictionary = {"spring": last, "fall": first, "source": "manual_baseline", "provenance": prov}
 		return prov_ret
 	var fn: Dictionary = region.get("freeze_normals", {})
-	var spring_md : String = str(fn.get("spring", {}).get(".50", "04-23"))
-	var fall_md : String = str(fn.get("fall", {}).get(".50", "10-18"))
-	var spring : String = _date(spring_md, year)
-	var fall : String = _date(fall_md, year)
+	var spring_md: String = str(fn.get("spring", {}).get(".50", "04-23"))
+	var fall_md: String = str(fn.get("fall", {}).get(".50", "10-18"))
+	var spring: String = _date(spring_md, year)
+	var fall: String = _date(fall_md, year)
 	var prov: Dictionary = {
 		"kind": "historical_estimate",
 		"authority": "NOAA NCEI",
@@ -132,18 +133,32 @@ static func baseline_freeze_dates(project: Dictionary, region: Dictionary, year:
 		"coverage": "Station USW00014922, 1991–2020",
 		"observed_at": "",
 		"issued_at": "",
-		"valid_from": spring,
-		"valid_until": fall,
 		"fetched_at": "",
 		"assumptions": ["Historical statistic, not a forecast.", "32°F threshold used here."]
 	}
-	var prov_ret : Dictionary = {"spring": spring, "fall": fall, "source": "historical_estimate", "provenance": prov}
+	var prov_ret: Dictionary = {"spring": spring, "fall": fall, "source": "historical_estimate", "provenance": prov}
 	return prov_ret
 
 static func _rule(plant: Dictionary, kind: String) -> Dictionary:
 	for rule in plant.get("rules", []):
 		if str(rule.get("kind", "")) == kind:
 			return rule
+	if kind == "bloom" and not (plant.get("bloom", {}) == null):
+		var bloom_obj: Dictionary = plant.get("bloom", {})
+		var bl_rule: Dictionary = {
+			"id": "rule_" + str(plant.get("id", "")) + "_bloom",
+			"kind": "bloom",
+			"anchor": "bloom_season",
+			"start_md": str(bloom_obj.get("start_md", "")),
+			"end_md": str(bloom_obj.get("end_md", "")),
+			"source_ids": bloom_obj.get("source_ids", []),
+			"confidence": "medium",
+			"limitations": str(bloom_obj.get("note", "")) if str(bloom_obj.get("note", "")) != "" else "Regional estimate; actual bloom varies by site and year.",
+			"timing_basis": "Regional bloom season from the plant pack bloom record.",
+			"evidence_kind": "model",
+			"evidence_label": "Bloom model"
+		}
+		return bl_rule
 	return {}
 
 static func _rule_by_id(pack: Dictionary, rule_id: String) -> Dictionary:
@@ -159,9 +174,9 @@ static func _rule_start_end_from_rule(rule: Dictionary, project: Dictionary, pac
 		"calendar":
 			return _order(str(rule.get("start_md", "01-01")), str(rule.get("end_md", "12-31")), year0)
 		"last_spring_freeze":
-			return _rule_start_end_from_freeze_anchor(rule, year0, "spring", region)
+			return _rule_start_end_from_freeze_anchor(rule, project, year0, "spring", region)
 		"first_fall_freeze":
-			return _rule_start_end_from_freeze_anchor(rule, year0, "fall", region)
+			return _rule_start_end_from_freeze_anchor(rule, project, year0, "fall", region)
 		"from_chosen":
 			return _rule_start_end_from_chosen(rule, project, pack, region, year0)
 		"bloom_season":
@@ -169,8 +184,8 @@ static func _rule_start_end_from_rule(rule: Dictionary, project: Dictionary, pac
 		_:
 			return {"start": "", "end": ""}
 
-static func _rule_start_end_from_freeze_anchor(rule: Dictionary, year0: int, which: String, region: Dictionary) -> Dictionary:
-	var baseline := baseline_freeze_dates({}, region, year0)
+static func _rule_start_end_from_freeze_anchor(rule: Dictionary, project: Dictionary, year0: int, which: String, region: Dictionary) -> Dictionary:
+	var baseline: Dictionary = baseline_freeze_dates(project, region, year0)
 	var base := str(baseline.get(which, ""))
 	var start_off := _num(rule.get("start_offset_days", 0))
 	var end_off := _num(rule.get("end_offset_days", 0))
@@ -197,25 +212,29 @@ static func _chosen_date(project: Dictionary, pack: Dictionary, region: Dictiona
 	var inst_id : String = _instance_id_for_rule_id(anchor_kind, project, pack)
 	if inst_id == "":
 		return ""
+	var anchor_rule := _rule_by_anchor_kind(anchor_kind, project, pack)
+	var anchor_task_kind := str(anchor_rule.get("kind", ""))
 	var state: Dictionary = project.get("task_states", {})
-	if not state.has(inst_id):
-		return ""
-	var task_state: Dictionary = state[inst_id]
-	if task_state.has("chosen_start") and str(task_state.get("chosen_start", "")) != "":
-		return str(task_state.get("chosen_start", ""))
+	var task_id : String = "task:" + inst_id + ":" + anchor_task_kind + ":" + str(year0) + ":" + anchor_kind
+	if state.has(task_id):
+		var task_state: Dictionary = state[task_id]
+		if task_state.has("chosen_start") and str(task_state.get("chosen_start", "")) != "":
+			return str(task_state.get("chosen_start", ""))
+	if state.has(inst_id):
+		var legacy_state: Dictionary = state[inst_id]
+		if legacy_state.has("chosen_start") and str(legacy_state.get("chosen_start", "")) != "":
+			return str(legacy_state.get("chosen_start", ""))
 	return ""
 
 static func _instance_id_for_rule_id(rule_id: String, project: Dictionary, pack: Dictionary) -> String:
-	var m: RegEx = RegEx.new()
-	m.compile("^rule_([a-z0-9_]+)_[a-z]+$")
-	var r: RegExMatch = m.search(rule_id)
-	if r == null:
-		return ""
-	var plant_slug := r.get_strings()[0]
 	for inst in project.get("plant_instances", []):
 		var pid : String = str(inst.get("plant_id", ""))
-		if pid == plant_slug:
-			return str(inst.get("id", ""))
+		var plant := GrowSchema.find_plant_def(pack, pid)
+		if plant.is_empty():
+			continue
+		for r in plant.get("rules", []):
+			if str(r.get("id", "")) == rule_id:
+				return str(inst.get("id", ""))
 	return ""
 
 static func _rule_start_end_from_anchor_kind(rule: Dictionary, anchor_kind: String, project: Dictionary, pack: Dictionary, region: Dictionary, year0: int) -> Dictionary:
@@ -225,24 +244,14 @@ static func _rule_start_end_from_anchor_kind(rule: Dictionary, anchor_kind: Stri
 	return _rule_start_end_from_rule(rule_obj, project, pack, region, year0)
 
 static func _rule_by_anchor_kind(anchor_kind: String, project: Dictionary, pack: Dictionary) -> Dictionary:
-	var parts := anchor_kind.split("_")
-	var kind : String = ""
-	if parts.size() >= 4:
-		kind = parts[3]
 	for inst in project.get("plant_instances", []):
 		var pid : String = str(inst.get("plant_id", ""))
 		var plant := GrowSchema.find_plant_def(pack, pid)
 		if plant.is_empty():
 			continue
 		for r in plant.get("rules", []):
-			var rid := str(r.get("id", ""))
-			if rid == anchor_kind:
+			if str(r.get("id", "")) == anchor_kind:
 				return r
-			if str(r.get("kind", "")) == kind and rid.ends_with("_" + kind):
-				var slug := pid.replace("_", "-")
-				var rid_slug := rid.replace("_", "-")
-				if rid_slug.ends_with("_" + slug) or rid_slug == "rule_" + slug + "_" + kind:
-					return r
 	return {}
 
 static func _rule_window(rule: Dictionary, project: Dictionary, pack: Dictionary, region: Dictionary, year0: int) -> Dictionary:
@@ -372,8 +381,8 @@ static func _dedup_schedule(schedule: Array) -> Array:
 
 static func build_schedule(project: Dictionary, pack: Dictionary, year: int) -> Array:
 	var schedule: Array = []
-	var region := load_region()
-	var baseline := baseline_freeze_dates(project, region, year)
+	var region: Dictionary = load_region()
+	var baseline: Dictionary = baseline_freeze_dates(project, region, year)
 	var state: Dictionary = {"project": project, "baseline": baseline}
 	var used_ids := {}
 	var successions := {}
@@ -384,16 +393,11 @@ static func build_schedule(project: Dictionary, pack: Dictionary, year: int) -> 
 		if plant.is_empty():
 			continue
 		var i_year := int(inst.get("planted_year", year))
-		if i_year > year:
-			continue
-		var use_year := i_year if i_year >= year else year
-		_schedule_one(project, pack, region, inst, plant, "start_indoors", use_year, state, used_ids, successions)
-		_schedule_one(project, pack, region, inst, plant, "harden_off", use_year, state, used_ids, successions)
-		_schedule_one(project, pack, region, inst, plant, "transplant", use_year, state, used_ids, successions)
-		_schedule_one(project, pack, region, inst, plant, "direct_sow", use_year, state, used_ids, successions)
-		_schedule_one(project, pack, region, inst, plant, "succession_sow", use_year, state, used_ids, successions)
-		_schedule_one(project, pack, region, inst, plant, "harvest", use_year, state, used_ids, successions)
-		_schedule_one(project, pack, region, inst, plant, "plant_out", use_year, state, used_ids, successions)
+		var use_year := year if i_year <= year else year
+		for kind in ["start_indoors", "harden_off", "transplant", "direct_sow", "succession_sow", "harvest", "plant_out"]:
+			var task := _schedule_one(project, pack, region, inst, plant, kind, use_year, state, used_ids, successions)
+			if not task.is_empty():
+				schedule.append(task)
 	schedule = _dedup_schedule(schedule)
 	return schedule
 
@@ -449,19 +453,19 @@ static func _julian_century_of_freeze_base(baseline: Dictionary) -> float:
 	return float(GrowDates.date_to_ordinal(str(baseline.get("spring", "2027-04-23")))) / 36525.0
 
 static func _succession_id(id: String, project: Dictionary, pack: Dictionary, region: Dictionary, instance: Dictionary, plant: Dictionary, year0: int, rule: Dictionary, successions: Dictionary) -> String:
-	var anchor_kind : String = str(rule.get("id", ""))
-	if anchor_kind == "":
+	var anchor_rule_id : String = str(rule.get("id", ""))
+	if anchor_rule_id == "":
 		return id
-	var first_sow : String = _chosen_date(project, pack, region, year0, anchor_kind)
+	var first_sow : String = _chosen_date(project, pack, region, year0, anchor_rule_id)
 	if first_sow == "":
-		var rule_obj := _rule_by_anchor_kind(anchor_kind, project, pack)
+		var rule_obj := _rule_by_anchor_kind(anchor_rule_id, project, pack)
 		if rule_obj.is_empty():
 			return id
 		var window : Dictionary = _rule_window(rule_obj, project, pack, region, year0)
 		first_sow = window.get("start", "")
 	if first_sow == "":
 		return id
-	var key : String = anchor_kind + "|" + str(instance.get("id", ""))
+	var key : String = anchor_rule_id + "|" + str(instance.get("id", ""))
 	var n : int = int(successions.get(key, 0) + 1)
 	successions[key] = n
 	return id + ":s" + str(n)
@@ -482,24 +486,29 @@ static func bloom_windows(project: Dictionary, pack: Dictionary, year: int) -> A
 		var plant := GrowSchema.find_plant_def(pack, pid)
 		if plant.is_empty():
 			continue
-		var bloom_obj : Dictionary = plant.get("bloom", {})
+		var bloom_obj = plant.get("bloom", {}) if plant.has("bloom") else {}
+		if bloom_obj == null:
+			bloom_obj = {}
 		var start_md : String = ""
 		var end_md : String = ""
 		var source_ids : Array = []
 		var note : String = ""
 		var unknown : bool = false
-		if not bloom_obj.is_empty():
+		var bloom_present = bloom_obj is Dictionary
+		if bloom_present:
 			start_md = str(bloom_obj.get("start_md", ""))
 			end_md = str(bloom_obj.get("end_md", ""))
 			source_ids = bloom_obj.get("source_ids", [])
 			note = str(bloom_obj.get("note", ""))
 			unknown = bool(bloom_obj.get("unknown", false))
-		var i_year := int(inst.get("planted_year", year))
-		var model_year := i_year if i_year >= year else year
 		var window : Dictionary = {}
 		if start_md != "" and end_md != "":
+			var model_year := year
+			var i_year := int(inst.get("planted_year", year))
+			if i_year > 0 and i_year < year:
+				model_year = i_year
 			window = _order(start_md, end_md, model_year)
-		if window.get("start", "") == "" or window.get("end", "") == "":
+		if start_md != "" and end_md != "" and window.get("start", "") == "" and window.get("end", "") == "":
 			continue
 		var label := str(plant.get("common_name", pid)) + " bloom"
 		var prov: Dictionary = {
@@ -510,7 +519,7 @@ static func bloom_windows(project: Dictionary, pack: Dictionary, year: int) -> A
 			"assumptions": ["Bloom is modeled from the pack bloom rule, not a site observation."]
 		}
 		out.append({
-			"id": "bloom:" + str(inst.get("id", "")) + ":" + str(model_year),
+			"id": "bloom:" + str(inst.get("id", "")) + ":" + str(year),
 			"plant_instance_id": str(inst.get("id", "")),
 			"plant_id": pid,
 			"bed_id": str(inst.get("bed_id", "")),
@@ -531,6 +540,8 @@ static func find_bloom_gaps(project: Dictionary, pack: Dictionary, year: int) ->
 	var gaps: Array = []
 	var beds: Array = project.get("beds", [])
 	for bed in beds:
+		if str(bed.get("kind", "")) != "border":
+			continue
 		var bed_id := str(bed.get("id", ""))
 		var instances := _instances_in_bed(project, bed_id)
 		if instances.size() < 4:
@@ -584,18 +595,18 @@ static func _bed_bloom_coverage(project: Dictionary, pack: Dictionary, bed_id: S
 		var bl_rule := _rule(plant, "bloom")
 		if not bl_rule.is_empty():
 			var i_year := int(inst.get("planted_year", year))
-			var model_year := i_year if i_year >= year else year
-			var window : Dictionary = _rule_window(bl_rule, project, pack, region, model_year)
+			var window : Dictionary = _rule_window(bl_rule, project, pack, region, year)
 			bloom_start = window.get("start", "")
 			bloom_end = window.get("end", "")
-		if bloom_start != "" and bloom_end != "":
-			var overlap := _overlap_days(gap_start, gap_end, bloom_start, bloom_end)
-			var gap_days := GrowDates.date_to_ordinal(gap_end) - GrowDates.date_to_ordinal(gap_start) + 1
-			weighted += (float(overlap) / float(maxi(gap_days, 1))) * area
-	return weighted / maxi(total, 0.0001)
+			if bloom_start != "" and bloom_end != "":
+				var overlap := _overlap_days(gap_start, gap_end, bloom_start, bloom_end)
+				var gap_days := GrowDates.date_to_ordinal(gap_end) - GrowDates.date_to_ordinal(gap_start) + 1
+				if overlap > 0:
+					weighted += (float(overlap) / float(maxi(gap_days, 1))) * area
+	return weighted / maxf(total, 0.0001)
 
 static func _monday_in_window(gap_start: String, gap_end: String) -> String:
-	var d := gap_start
+	var d := GrowDates.add_days(gap_start, -2)
 	while GrowDates.weekday_index(d) != 1:
 		d = GrowDates.add_days(d, 1)
 	if GrowDates.date_to_ordinal(d) > GrowDates.date_to_ordinal(gap_end):
@@ -613,7 +624,7 @@ static func _candidate_plants(project: Dictionary, pack: Dictionary, gap_start: 
 	var out: Array = []
 	var gap_days := GrowDates.date_to_ordinal(gap_end) - GrowDates.date_to_ordinal(gap_start) + 1
 	var threshold_days := int(floor(float(gap_days) * 0.5))
-	var latest_allowed_start := GrowDates.add_days(gap_start, 14)
+	var earliest_allowed_start := GrowDates.add_days(gap_start, -14)
 	var region := load_region()
 	for plant in pack.get("plants", []):
 		var pid : String = str(plant.get("id", ""))
@@ -628,7 +639,7 @@ static func _candidate_plants(project: Dictionary, pack: Dictionary, gap_start: 
 		var bloom_end : String = window.get("end", "")
 		if bloom_start == "" or bloom_end == "":
 			continue
-		if GrowDates.date_to_ordinal(bloom_start) > GrowDates.date_to_ordinal(latest_allowed_start):
+		if GrowDates.date_to_ordinal(bloom_start) < GrowDates.date_to_ordinal(earliest_allowed_start):
 			continue
 		var overlap := _overlap_days(gap_start, gap_end, bloom_start, bloom_end)
 		if overlap < threshold_days:
@@ -650,12 +661,12 @@ static func _candidate_plants(project: Dictionary, pack: Dictionary, gap_start: 
 	out.sort_custom(_candidate_sort)
 	return out
 
-static func _candidate_sort(a: Dictionary, b: Dictionary) -> int:
+static func _candidate_sort(a: Dictionary, b: Dictionary) -> bool:
 	if a.get("overlap_days", 0) != b.get("overlap_days", 0):
-		return -1 if a.get("overlap_days", 0) > b.get("overlap_days", 0) else 1
+		return a.get("overlap_days", 0) > b.get("overlap_days", 0)
 	var a_start := GrowDates.date_to_ordinal(_date(str(a.get("bloom_range", {}).get("start_md", "01-01")), 2025))
 	var b_start := GrowDates.date_to_ordinal(_date(str(b.get("bloom_range", {}).get("start_md", "01-01")), 2025))
-	return -1 if a_start < b_start else 1
+	return a_start > b_start
 
 static func _source_links(plant: Dictionary) -> Array:
 	var out: Array = []
@@ -696,8 +707,7 @@ static func bloom_coverage(project: Dictionary, pack: Dictionary, bed_id: String
 		var bloom_end : String = ""
 		var bl_rule := _rule(plant, "bloom")
 		if not bl_rule.is_empty():
-			var i_year := int(inst.get("planted_year", 2025))
-			var model_year := i_year if i_year >= 2025 else 2025
+			var model_year := int(str(start_date).substr(0, 4)) if str(start_date).length() >= 4 else 2025
 			var window : Dictionary = _rule_window(bl_rule, project, pack, region, model_year)
 			bloom_start = window.get("start", "")
 			bloom_end = window.get("end", "")
@@ -708,7 +718,7 @@ static func bloom_coverage(project: Dictionary, pack: Dictionary, bed_id: String
 				weighted += (float(overlap) / float(maxi(gap_days, 1))) * area
 				blooming.append({"id": str(inst.get("id", "")), "plant_id": pid, "plant_name": str(plant.get("common_name", pid)), "overlap_days": overlap, "area_sq_m": area})
 				blooming_count += 1
-	var coverage_pct : float = round((weighted / maxi(total, 0.0001)) * 100.0)
+	var coverage_pct : float = round((weighted / maxf(total, 0.0001)) * 100.0)
 	var limitations : String = ""
 	if total < 0.25:
 		limitations = "Coverage is a model estimate; small beds produce unstable coverage."
@@ -759,10 +769,10 @@ static func almanac_items(project: Dictionary, pack: Dictionary, bed_id: String 
 		if str(task.get("kind", "")) == "harvest":
 			entry["type"] = "harvest"
 		items.append(entry)
-	items.sort_custom(func(a: Dictionary, b: Dictionary) -> int:
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var a_start := int(GrowDates.date_to_ordinal(str(a.get("chosen_start", str(a.get("suggested_start", "2027-01-01"))))))
 		var b_start := int(GrowDates.date_to_ordinal(str(b.get("chosen_start", str(b.get("suggested_start", "2027-01-01"))))))
-		return a_start - b_start
+		return a_start < b_start
 	)
 	return items
 
@@ -826,10 +836,13 @@ static func _phase_name(phase: int) -> String:
 		_:
 			return "New moon"
 
-static func tradition_note() -> Dictionary:
+static func tradition_note(date: String = "") -> Dictionary:
 	return {
-		"note": "In many old gardening calendars, moon phase is paired with planting dates. Treatment here treats it as cultural context only.",
-		"disclaimer": "This note does not change any planting window, soil reading, weather alert, or task eligibility. It is cultural context only."
+		"label": "Season note",
+		"text": "Traditional garden dates are cultural reminders about the season. They do not change planting windows, task status or weather alerts.",
+		"is_tradition": true,
+		"disclaimer": "This note is a cultural tradition, not a growing instruction. Use the growing-guide windows for planting decisions.",
+		"date": date
 	}
 
 static func build_today(project: Dictionary, pack: Dictionary, weather_snapshot: Dictionary, today: String, options: Dictionary = {}) -> Dictionary:
@@ -1016,6 +1029,8 @@ static func _plan_ahead_cards(project: Dictionary, pack: Dictionary, today: Stri
 		var e := GrowDates.date_to_ordinal(w.get("end", ""))
 		if e < GrowDates.date_to_ordinal(future_start) or s > GrowDates.date_to_ordinal(future_end):
 			continue
+		if cards.size() >= 3:
+			break
 		if seen.has(str(task.get("id", ""))):
 			continue
 		seen[str(task.get("id", ""))] = true
@@ -1035,8 +1050,6 @@ static func _plan_ahead_cards(project: Dictionary, pack: Dictionary, today: Stri
 	var gaps: Array = find_bloom_gaps(project, pack, 2027)
 	for gap in gaps:
 		if gap.get("target_date", "") == "":
-			continue
-		if GrowDates.date_to_ordinal(gap.get("target_date", "")) > GrowDates.date_to_ordinal(future_end):
 			continue
 		cards.append({
 			"id": "card:gap:" + str(gap.get("id", "")),
@@ -1083,9 +1096,8 @@ static func weekly_worklist(project: Dictionary, pack: Dictionary, weather_snaps
 			})
 	var gaps: Array = find_bloom_gaps(project, pack, 2027)
 	for gap in gaps:
-		var g_start := GrowDates.date_to_ordinal(str(gap.get("gap_start", "")))
-		var g_end := GrowDates.date_to_ordinal(str(gap.get("gap_end", "")))
-		if g_start <= GrowDates.date_to_ordinal(week_end) and g_end >= GrowDates.date_to_ordinal(week_start):
+		var g_target := GrowDates.date_to_ordinal(str(gap.get("target_date", "")))
+		if g_target >= GrowDates.date_to_ordinal(week_start):
 			items.append({
 				"id": "item:gap:" + str(gap.get("id", "")),
 				"kind": "watch",
@@ -1197,6 +1209,6 @@ static func compare_plan_vs_observed(project: Dictionary, pack: Dictionary, year
 	var finding_text : String = "Pollinator border · " + border_name + " bloomed later than planned in " + str(later_count) + " of " + str(count) + " recorded years"
 	findings.append({
 		"note": finding_text,
-		"detail": "Models bloom from pack rules; plantings are assumed to start in the instance planted_year. Per-plant average offset is " + str(avg) + " days. No cause is inferred; bloom timing varies by site, weather, and care."
+		"detail": "No cause is inferred; bloom timing varies by site, weather, and care. Models bloom from pack rules; plantings are assumed to start in the instance planted_year. Per-plant average offset is " + str(avg) + " days."
 	})
 	return {"ready": true, "findings": findings, "limitations": "Bloom ranges are regional estimates, not site-specific; sample is small."}

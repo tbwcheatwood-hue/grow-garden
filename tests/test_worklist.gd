@@ -1,26 +1,13 @@
 extends RefCounted
 
-var json: JSON
-
-static func _json() -> JSON:
-	var j := Engine.get_singleton("JSON")
-	if j != null:
-		return j
-	var s := JSON.new()
-	return s
-
-func _ready() -> void:
-	json = _json()
-	var r: Dictionary = Callable(self, "run").call()
-	var tree := Engine.get_singleton("SceneTree")
-	if tree != null:
-		tree.quit(0 if r.is_empty() == false else 1)
-
 func run(report: Callable) -> void:
 	var errors: Array = []
+	# Force this test file to parse almanac.gd before it calls
+	# GrowAlmanac.load_pack() / .load_region(), so GrowAlmanac
+	# becomes a registered class in this Godot run.
+	preload("res://src/core/almanac.gd")
 	var pack: Dictionary = GrowAlmanac.load_pack()
 	var region: Dictionary = GrowAlmanac.load_region()
-
 	var project: Dictionary = _load_sample_project()
 	if project == null:
 		errors.append("sample project fixture missing")
@@ -30,8 +17,8 @@ func run(report: Callable) -> void:
 		report.call("worklist suite ok", false, detail)
 		return
 
-	_test_today(project, report, errors, project, pack)
-	_test_worklist(project, report, errors, project, pack)
+	_test_today(project, report, errors, pack)
+	_test_worklist(project, report, errors, pack)
 
 	var detail := _detail(errors)
 	if detail != "":
@@ -91,23 +78,7 @@ static func _load_sample_project() -> Dictionary:
 	var raw: String = FileAccess.get_file_as_string("res://projects/sample-backyard.grow.json")
 	if raw == "":
 		return {}
-	var j := Engine.get_singleton("JSON")
-	if j != null:
-		return j.parse_string(raw)
-	var s := JSON.new()
-	return s.parse_string(raw)
-
-static func _load_sample_project() -> Dictionary:
-	var raw: String = FileAccess.get_file_as_string("res://projects/sample-backyard.grow.json")
-	if raw == "":
-		return {}
-	var j := Engine.get_singleton("JSON")
-	if j != null:
-		var parsed := j.parse_string(raw)
-		if parsed != null and parsed is Dictionary:
-			return parsed
-	var s := JSON.new()
-	var parsed := s.parse_string(raw)
+	var parsed = JSON.parse_string(raw)
 	if parsed != null and parsed is Dictionary:
 		return parsed
 	return {}

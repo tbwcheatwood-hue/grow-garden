@@ -124,7 +124,7 @@ static func parse_nws_forecast(data, raw_text: String = "", fetched_at: String =
 	## {ok, error, periods, issued_at, updated_at, generated_at, valid_times, fetched_at}
 	## Period fields: number, name, start_time, end_time, is_daytime, temp_f, temp_unit,
 	## precip_prob_pct, wind, wind_direction, short_forecast, detailed_forecast.
-	var fetched := fetched_at if fetched_at != "" else GrowDates.now_utc_iso()
+	var fetched := fetched_at if fetched_at != "" else ""
 	var out := {
 		"ok": false, "error": "", "periods": [], "issued_at": "", "updated_at": "",
 		"generated_at": "", "valid_times": "", "fetched_at": fetched,
@@ -329,7 +329,13 @@ static func age_minutes(snapshot: Dictionary, now_utc = 0) -> int:
 	var fetched := _to_epoch(snapshot.get("fetched_at", ""))
 	if fetched <= 0:
 		return -1
-	var now_epoch: int = _to_epoch(now_utc) if now_utc != 0 and now_utc != null else int(Time.get_unix_time_from_system())
+	var now_epoch := 0
+	if now_utc is int or now_utc is float:
+		now_epoch = _to_epoch(now_utc) if int(now_utc) != 0 else int(Time.get_unix_time_from_system())
+	elif now_utc is String and str(now_utc).strip_edges() != "":
+		now_epoch = _to_epoch(now_utc)
+	else:
+		now_epoch = int(Time.get_unix_time_from_system())
 	return maxi(0, int((now_epoch - fetched) / 60))
 
 static func classify_age(snapshot: Dictionary, now_utc = 0) -> String:
@@ -664,11 +670,6 @@ static func cold_watch(weather: Dictionary, today: String = "") -> Dictionary:
 		base["detail"] = "No weather snapshot is loaded."
 		return base
 	var state := _str(weather.get("state", ""))
-	var periods_all = weather.get("periods", [])
-	var periods: Array = _periods_for_week(periods_all, day) if periods_all is Array else []
-	if state == "unavailable" or periods.is_empty():
-		base["detail"] = "No usable forecast is available. No weather watch was issued."
-		return base
 	var prefix := ""
 	if state == "sample":
 		prefix = "Demo scenario — not a live forecast. "
@@ -676,24 +677,9 @@ static func cold_watch(weather: Dictionary, today: String = "") -> Dictionary:
 		prefix = "Stale forecast — not current. "
 	elif state == "cached":
 		prefix = "Cached forecast. "
-	var low_all = null
-	var high_all = null
-	for p in periods:
-		if p.get("temp_f", null) == null:
-			continue
-		var t := _to_int(p.get("temp_f", 0), 0)
-		if bool(p.get("is_daytime", false)):
-			if high_all == null or t > int(high_all):
-				high_all = t
-		else:
-			if low_all == null or t < int(low_all):
-				low_all = t
-	base["low_f"] = low_all
-	base["high_f"] = high_all
-
-	# 1. Official alerts win. Never invent one.
+	# Official alerts win even when the forecast periods are outside the week.
 	var alerts = weather.get("alerts", [])
-	if alerts is Array and not alerts.is_empty():
+	if state != "unavailable" and alerts is Array and not alerts.is_empty():
 		var a = alerts[0]
 		if a is Dictionary:
 			var event := _str(a.get("event", "Weather alert")).strip_edges()
@@ -716,6 +702,25 @@ static func cold_watch(weather: Dictionary, today: String = "") -> Dictionary:
 			base["event"] = event
 			base["severity"] = _str(a.get("severity", ""))
 			return base
+	var periods_all = weather.get("periods", [])
+	var periods: Array = _periods_for_week(periods_all, day) if periods_all is Array else []
+	if state == "unavailable" or periods.is_empty():
+		base["detail"] = "No usable forecast is available. No weather watch was issued."
+		return base
+	var low_all = null
+	var high_all = null
+	for p in periods:
+		if p.get("temp_f", null) == null:
+			continue
+		var t := _to_int(p.get("temp_f", 0), 0)
+		if bool(p.get("is_daytime", false)):
+			if high_all == null or t > int(high_all):
+				high_all = t
+		else:
+			if low_all == null or t < int(low_all):
+				low_all = t
+	base["low_f"] = low_all
+	base["high_f"] = high_all
 
 	# 2. Frost: first forecast night within the next 7 days at or below 36°F.
 	for p in periods:

@@ -33,7 +33,13 @@ func _run() -> void:
 			print("  FAIL  could not load ", f)
 			continue
 		stats["files"] += 1
-		var inst: RefCounted = script.new()
+		var script_resource = load("res://tests/" + f)
+		if script_resource == null:
+			stats["total"] += 1
+			stats["failed"] += 1
+			print("  FAIL  could not load ", f)
+			continue
+		var inst: RefCounted = script_resource.new()
 		if not inst.has_method("run"):
 			stats["total"] += 1
 			stats["failed"] += 1

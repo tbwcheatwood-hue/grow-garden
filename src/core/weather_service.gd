@@ -63,6 +63,7 @@ func refresh(force: bool = false) -> void:
 	## Callers may `await` this function or call it without awaiting.
 	var forced := _forced_scenario()
 	if forced != "":
+		_last_refresh_epoch = _now_epoch()
 		_apply_scenario_now(forced)
 		return
 	if _refreshing:
