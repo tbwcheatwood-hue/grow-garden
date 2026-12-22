@@ -132,8 +132,9 @@ GROW_GODOT=/snap/bin/godot-4 XDG_DATA_HOME=$(mktemp -d) \
 - Air temperature is not soil temperature. Rainfall is not a soil moisture reading. Missing measurements
   prompt a check; they are not silently treated as zero.
 - Plant cards do not infer edibility, identity, or regional suitability from imagery or a model guess.
-- The shown garden rules engine and Today/almanac behavior are implemented and tested where noted;
-  3D and UX polishing is in progress and reported as such.
+- The shown garden rules engine and Today/almanac behavior are implemented and pass the smoke test
+  on this branch. Studio (2D plan, 3D walk, A/B preview) and Journal & Library screens are not wired
+  in yet in this build.
 
 ## README lead
 
