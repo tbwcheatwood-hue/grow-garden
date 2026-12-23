@@ -24,14 +24,28 @@ static func _read_json(path: String) -> Variant:
 	var t := f.get_as_text()
 	f.close()
 	var p = JSON.parse_string(t)
+	if not (p is Dictionary or p is Array):
+		return null
 	return p
 
 static func _write_json(path: String, data: Variant) -> void:
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return
 	f.store_string(JSON.stringify(data, "  "))
+	f.flush()
 	f.close()
+	# verify
+	var check = JSON.parse_string(FileAccess.get_file_as_string(tmp))
+	if not (check is Dictionary or check is Array):
+		DirAccess.remove_absolute(tmp)
+		return
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path + ".bak")
+		DirAccess.copy_absolute(path, path + ".bak")
+	DirAccess.remove_absolute(path)
+	DirAccess.rename_absolute(tmp, path)
 
 static func load_manifest() -> Dictionary:
 	if _manifest_loaded:
@@ -97,7 +111,7 @@ static func all_entries() -> Array:
 	var out: Array = []
 	for cat in _packs.keys():
 		for e in (_packs[cat] as Array):
-			out.append(e)
+			out.append(e.duplicate(true))
 	return out
 
 static func get_entry(id: String) -> Dictionary:
@@ -181,6 +195,44 @@ static func _usda_zone(location: Dictionary) -> String:
 		return str(location.get("usda_zone", ""))
 	return ""
 
+static func _zone_number(z: String) -> int:
+	# "8a" -> 8, "4-9" range handled by caller.
+	var s := z.strip_edges().to_lower()
+	var n := ""
+	for ch in s:
+		if ch >= "0" and ch <= "9":
+			n += ch
+		else:
+			break
+	return int(n) if n != "" else 0
+
+static func _zone_matches(zones: Array, user_zone: String) -> bool:
+	var umaj := _zone_number(user_zone)
+	var usub := user_zone.strip_edges().to_lower()
+	if usub.length() > 1 and usub[usub.length() - 1] in ["a", "b"]:
+		usub = usub.substr(usub.length() - 1, 1)
+	else:
+		usub = ""
+	for z in zones:
+		var zs := str(z).strip_edges()
+		if zs.to_lower() == "all":
+			return true
+		if "-" in zs:
+			var parts := zs.split("-")
+			if parts.size() == 2:
+				var lo := _zone_number(str(parts[0]))
+				var hi := _zone_number(str(parts[1]))
+				if umaj >= lo and umaj <= hi:
+					return true
+				continue
+		# exact or major match
+		if zs.to_lower() == user_zone.to_lower():
+			return true
+		if _zone_number(zs) == umaj and umaj > 0:
+			# sub-zone tie-break: 8a matches 8a/8b? allow major match
+			return true
+	return false
+
 static func search(query: String, filters: Dictionary = {}) -> Array:
 	_build_index()
 	var qtokens := _tokenize(query)
@@ -236,8 +288,7 @@ static func search(query: String, filters: Dictionary = {}) -> Array:
 		if match_zone and zone != "":
 			var zones: Array = e.get("usda_zones", [])
 			if not zones.is_empty() and not zones.has("all"):
-				# simple check: zone in list
-				if not zones.has(zone):
+				if not _zone_matches(zones, zone):
 					continue
 		out.append({"entry": e, "score": int(scores.get(eid, 0))})
 

@@ -61,7 +61,11 @@ func _process(_delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func refresh() -> void:
-	if _root == null or Grow.project.is_empty():
+	if _root == null:
+		return
+	if Grow.project.is_empty():
+		UIKit.clear_children(_root)
+		_root.add_child(UIKit.wrapped_label("No project loaded.", 12, UIKit.C_INK_SOFT, "regular", 300.0))
 		return
 	_last_weather_build_ms = Time.get_ticks_msec()
 	var weather: Dictionary = WeatherService.snapshot if WeatherService.snapshot is Dictionary else {}

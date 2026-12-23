@@ -177,6 +177,8 @@ func _on_profile_switch(idx: int) -> void:
 		var svc = _svc()
 		if svc != null and svc.has_method("setup"):
 			svc.setup(cfg)
+		if svc != null and svc.has_method("reset_chat"):
+			svc.reset_chat()
 		_refresh_status()
 
 func _refresh_status() -> void:

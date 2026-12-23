@@ -45,6 +45,8 @@ var _zoom := 1.0
 var _pan := Vector2.ZERO
 var _scale := 60.0
 var _yard_center := Vector2.ZERO
+var _conflicts_cache: Array = []
+var _conflicts_dirty := true
 
 var _toolbar: PanelContainer
 var _toolbar_row: HBoxContainer
@@ -70,9 +72,6 @@ var _hover_id := ""
 var _remove_armed_until := 0
 # 4D / overlay state (Wave 2)
 var _scrub_date := ""
-var _show_overlays := false
-var _show_sun := false
-var _show_square_foot := false
 var _timeline_panel: PanelContainer
 var _add_plant_popup: PopupPanel
 var _add_plant_plant_ob: OptionButton
@@ -89,6 +88,7 @@ func _ready() -> void:
 	clip_contents = true
 	_build_overlays()
 	resized.connect(_on_resized)
+	focus_exited.connect(_cancel_drag)
 	if not Grow.project_changed.is_connected(_on_store_changed):
 		Grow.project_changed.connect(_on_store_changed)
 		Grow.selection_changed.connect(_on_store_changed)
@@ -98,6 +98,7 @@ func _ready() -> void:
 	call_deferred("refresh")
 
 func _on_store_changed(_arg = null) -> void:
+	_conflicts_dirty = true
 	if _drag_id == "" and not _panning:
 		refresh()
 
@@ -143,10 +144,14 @@ static func snap_to_grid(value: float, grid: float = SNAP_GRID) -> float:
 	return snappedf(value, grid)
 
 static func object_corners(obj: Dictionary) -> Array:
+	var w := float(obj.get("width_m", 1.0))
+	var d := float(obj.get("depth_m", 1.0))
+	if w <= 0.0 or d <= 0.0:
+		return []
 	var cx := float(obj.get("x", 0.0))
 	var cz := float(obj.get("z", 0.0))
-	var hw := float(obj.get("width_m", 1.0)) * 0.5
-	var hd := float(obj.get("depth_m", 1.0)) * 0.5
+	var hw := w * 0.5
+	var hd := d * 0.5
 	var rot := deg_to_rad(float(obj.get("rotation_deg", 0.0)))
 	var out: Array = []
 	for corner in [Vector2(-hw, -hd), Vector2(hw, -hd), Vector2(hw, hd), Vector2(-hw, hd)]:
@@ -345,19 +350,8 @@ func _build_overlays() -> void:
 		queue_redraw()
 	)
 	trow.add_child(today_btn)
-	for key in ["overlays", "sun", "sqft"]:
-		var b := UIKit.compact_button(key.capitalize(), false, true, 78, 10)
-		b.toggle_mode = true
-		b.toggled.connect(func(on: bool) -> void:
-			if key == "overlays":
-				_show_overlays = on
-			elif key == "sun":
-				_show_sun = on
-			else:
-				_show_square_foot = on
-			queue_redraw()
-		)
-		trow.add_child(b)
+	# NOTE: companion/canopy/sun-path/square-foot/drip overlays are not implemented yet;
+	# toggles removed until the underlying draw logic exists.
 
 	# Add-plant popup.
 	_add_plant_popup = PopupPanel.new()
@@ -1003,7 +997,10 @@ func _draw() -> void:
 	draw_circle(yr.position + Vector2(24.0, yr.size.y - 24.0), 58.0, Color(0.95, 0.78, 0.45, 0.10))
 	draw_circle(yr.position + Vector2(24.0, yr.size.y - 24.0), 34.0, Color(0.95, 0.78, 0.45, 0.11))
 
-	var conflicts := find_conflicts(Grow.project)
+	if _conflicts_dirty:
+		_conflicts_cache = find_conflicts(Grow.project)
+		_conflicts_dirty = false
+	var conflicts: Array = _conflicts_cache
 	var warned: Dictionary = {}
 	for c in conflicts:
 		for cid in c.get("ids", []):

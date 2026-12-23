@@ -1,4 +1,6 @@
-# G.R.O.W. shared contracts (v1, schema 2)
+# G.R.O.W. shared contracts (v1, schema 3)
+
+Default region: Dallas, GA (Paulding County) — lat 33.9237, lon -84.8408, USDA zone 8a, tz America/New_York, frost 04-10/11-05, ~210 frost-free days, Cfa. Schema 3 adds journal_entries, seed_vault, custom_plants, season_history, worklist_state, plan_environment, preferences.
 
 G.R.O.W. = **Garden Resource and Organization Workspace**. Slug: `grow-garden`.
 Godot 4.8, Forward+ / Vulkan, Linux-first. One project dictionary is the only planting truth.
@@ -21,11 +23,11 @@ Read this file before editing. File ownership is listed at the end.
 {
   "schema_version": 2,
   "id": "proj_sample_twincities",
-  "name": "Sample Backyard — Twin Cities",
+  "name": "Sample Backyard — Dallas, GA",
   "is_sample": true,
   "brand": {"app": "G.R.O.W.", "subtitle": "Garden Resource and Organization Workspace"},
-  "region": {"id": "mn_twin_cities", "label": "Minnesota — Twin Cities metro", "hardiness_zone": "5a", "latitude": 44.9633, "longitude": -93.2683, "timezone": "America/Chicago", "units_default": "imperial"},
-  "location": {"mode": "demo", "label": "Minneapolis, MN (labeled sample location)", "latitude": 44.9633, "longitude": -93.2683, "station_id": "USW00014922", "station_name": "Minneapolis/St Paul AP", "station_distance_mi": 6.0, "manual_freeze_baseline": null},
+  "region": {"id": "dallas_ga", "label": "Dallas, GA (Paulding County)", "hardiness_zone": "8a", "latitude": 33.9237, "longitude": -84.8408, "timezone": "America/New_York", "units_default": "imperial"},
+  "location": {"mode": "demo", "label": "Dallas, GA (labeled sample location)", "latitude": 33.9237, "longitude": -84.8408, "station_id": "USW00013874", "station_name": "Dallas, GA area", "station_distance_mi": 0.0, "manual_freeze_baseline": null},
   "units": "imperial",
   "planning_year": 2027,
   "beds": [{
@@ -64,36 +66,36 @@ Read this file before editing. File ownership is listed at the end.
 
 ### Region and plant pack
 
-`assets/data/region_mn_twin_cities.json` holds the stationary climate record:
+`assets/data/region_dallas_ga.json` holds the stationary climate record:
 
 ```json
 {
-  "region_id": "mn_twin_cities", "label": "...", "hardiness_zone": "5a",
-  "station": {"id": "USW00014922", "name": "Minneapolis/St Paul AP", "lat": 44.8831, "lon": -93.2289, "elevation_ft": 872, "distance_mi": 6.0},
-  "timezone": "America/Chicago",
+  "region_id": "dallas_ga", "label": "Dallas, GA (Paulding County)", "hardiness_zone": "8a",
+  "station": {"id": "USW00013874", "name": "Dallas, GA area", "lat": 33.9237, "lon": -84.8408, "elevation_ft": 1050, "distance_mi": 0.0},
+  "timezone": "America/New_York",
   "freeze_normals": {
     "dataset": "NOAA NCEI U.S. Climate Normals 1991–2020", "dataset_url": "...", "station_url": "...",
     "threshold_f": 32, "period": "1991-2020", "metric": "spring: probability of a later freeze; fall: probability of an earlier freeze",
-    "freeze_free_days_median": 176,
-    "spring": {"p10": "05-07", "p50": "04-23", "p90": "04-08"},
-    "fall": {"p10": "10-01", "p50": "10-18", "p90": "10-31"},
-    "provenance": {"kind": "historical_estimate", "authority": "NOAA NCEI", "url": "...", "coverage": "Station USW00014922, 1991-2020", "assumptions": ["Historical statistic, not a forecast."]}
+    "freeze_free_days_median": 210,
+    "spring": {"p10": "04-20", "p50": "04-10", "p90": "03-25"},
+    "fall": {"p10": "10-20", "p50": "11-05", "p90": "11-20"},
+    "provenance": {"kind": "historical_estimate", "authority": "NOAA NCEI", "url": "...", "coverage": "Dallas, GA, 1991-2020", "assumptions": ["Historical statistic, not a forecast."]}
   },
   "sources": [{"id": "src_...", "authority": "...", "title": "...", "url": "...", "kind": "growing_guide|historical_estimate|reference", "accessed": "2026-12-21", "coverage": "..."}]
 }
 ```
 
-`assets/data/plants_mn_twin_cities.json`:
+`assets/data/plants_dallas_ga.json`:
 
 ```json
 {
-  "pack_id": "mn_twin_cities_v1", "region_id": "mn_twin_cities", "version": 1,
+  "pack_id": "dallas_ga_v1", "region_id": "dallas_ga", "version": 1,
   "generated_at": "2026-12-21", "license": "Curated summaries with links to public sources. No third-party prose is copied.",
   "sources": [{"id": "src_umn_tomato", "authority": "University of Minnesota Extension", "title": "Growing tomatoes in home gardens", "url": "https://...", "kind": "growing_guide", "accessed": "2026-12-21"}],
   "plants": [{
     "id": "plant_tomato_early_girl", "common_name": "Tomato", "cultivar": "Early Girl", "scientific_name": "Solanum lycopersicum",
     "category": "vegetable", "lifecycle": "annual", "native_status": "introduced — not native to Minnesota",
-    "suitability": {"region_id": "mn_twin_cities", "level": "recommended", "note": "..."},
+    "suitability": {"region_id": "dallas_ga", "level": "recommended", "note": "..."},
     "mature_size": {"height_in": {"min": 48, "max": 72}, "spread_in": {"min": 24, "max": 36}, "basis": "supported indeterminate plant", "unknown": false},
     "spacing_in": {"min": 24, "max": 36, "basis": "center to center"},
     "light": ["full_sun"], "hardiness_zones": null,
@@ -154,13 +156,13 @@ Required source links for this pack: NOAA NCEI U.S. Climate Normals, National We
 {
   "state": "live|cached|stale|unavailable|sample", "source": "nws|sample|none", "is_live": false,
   "scenario": "live|sample|cold_snap|stale|unavailable",
-  "label": "National Weather Service forecast", "location_key": "mn_twin_cities",
+  "label": "National Weather Service forecast", "location_key": "dallas_ga",
   "fetched_at": "2026-12-21T02:10:00Z", "issued_at": "2026-12-21T01:57:05+00:00",
   "valid_from": "...", "valid_until": "...", "age_minutes": 12, "stale_after_minutes": 120,
   "periods": [{"number": 2, "name": "Monday", "start_time": "...", "end_time": "...", "is_daytime": true, "temp_f": 39, "temp_unit": "F", "precip_prob_pct": 2, "wind": "0 to 15 mph", "short_forecast": "Mostly Cloudy", "detailed_forecast": "..."}],
   "alerts": [{"id": "...", "event": "Frost Advisory", "severity": "Moderate", "headline": "...", "onset": "...", "expires": "..."}],
   "min_low_f": 25, "next_frost": {"date": "2027-08-19", "low_f": 34, "period_name": "Thursday Night"},
-  "units": "F", "provenance": {"kind": "forecast", "authority": "NOAA National Weather Service", "url": "https://api.weather.gov/...", "coverage": "point 44.9633,-93.2683; grid MPX 108,72", "issued_at": "...", "fetched_at": "...", "assumptions": ["Forecast, not an observation."]},
+  "units": "F", "provenance": {"kind": "forecast", "authority": "NOAA National Weather Service", "url": "https://api.weather.gov/...", "coverage": "point 33.9237,-84.8408", "issued_at": "...", "fetched_at": "...", "assumptions": ["Forecast, not an observation."]},
   "error": ""
 }
 ```
@@ -244,7 +246,7 @@ Public state:
 - `screen: String` (`"today"`, `"almanac"`, `"studio"`, `"journal"`)
 - `selected_id: String`, `selected_kind: String` (`bed|hardscape|plant_instance|task|none`)
 - `cursor: Dictionary` = `{"date": "YYYY-MM-DD", "source": "today|scrub|card|almanac", "year": 2027}`
-- `units: String`, `prefs: Dictionary` (`reduce_motion`, `quality`: `planning|showcase`, `traditions`, `plan_mode`: `2d|3d`, `last_viewpoint`, `display_units`)
+- `units: String`, `prefs: Dictionary` (`theme_id`, `reduce_motion`, `quality`: `planning|showcase`, `traditions`, `plan_mode`: `2d|3d`, `last_viewpoint`, `last_screen`, `last_project`, `display_units`)
 - `today: String` (from `GrowDates.today_iso()`)
 - `preview_instances: Array` (transient A/B previews; never saved)
 
@@ -291,7 +293,7 @@ Static functions:
 - `GrowWeather.sample_snapshot(location, today, scenario = "sample") -> Dictionary` (scenarios: `sample`, `cold_snap`, `stale`, `unavailable`)
 - `GrowWeather.cold_watch(weather, today) -> Dictionary` = `{"has": bool, "kind": "frost|heat|alert|none", "date": "YYYY-MM-DD", "low_f": int, "high_f": int, "title": "...", "detail": "...", "issued_at": "...", "age_label": "..."}`
 - `WeatherService` (autoload): `snapshot: Dictionary`, signal `snapshot_changed(snapshot)`, `loading: bool`; `refresh(force := false) -> void`, `load_cached(location) -> void`, `apply_scenario(name: String) -> Dictionary`, `restore_live_scenario() -> void`, `set_snapshot(snapshot: Dictionary) -> void`.
-- `WeatherService.refresh` uses the NWS points → forecast → active alerts endpoints. Grid for the sample location is MPX 108,72 (confirmed 2026-12-21). No API key. Set a User-Agent header. Timeouts are short (≤ 8 s). `GROW_OFFLINE=1` skips network entirely.
+- `WeatherService.refresh` uses the NWS points → forecast → active alerts endpoints. Grid for the sample location is resolved at runtime via /points (Dallas, GA). No API key. Set a User-Agent header. Timeouts are short (≤ 8 s). `GROW_OFFLINE=1` skips network entirely.
 - The service writes fresh snapshots to `Grow.set_weather_cache(snapshot)`; it never writes task states, observations or plant instances.
 
 ## 7. UI views (agents 4–6)
@@ -308,7 +310,7 @@ App palette and helpers: use `GrowUIKit` (`src/ui/uikit.gd`): `C_INK`, `C_INK_SO
 
 - **Lead:** `project.godot`, `src/core/schema.gd`, `src/core/dates.gd`, `src/core/store.gd`, `src/core/sample_project.gd`, `src/ui/uikit.gd`, `src/ui/main.gd`, `src/ui/main.tscn`, `projects/sample-backyard.grow.json`, `docs/CONTRACTS.md`, `README.md`, `CREDITS.md`, `scripts/*` (integration, screenshots, profile, packaging), `packaging/linux/*`, `assets/icons/*`.
 - **Agent 1 (Plan & Project Safety):** `src/core/commands.gd`, `src/core/project_io.gd`, `src/plan/plan_editor.gd`, `tests/test_project_io.gd`, `tests/test_plan_editor.gd`, `tests/fixtures/legacy_*.json` (do not edit `store.gd`; report needed changes).
-- **Agent 2 (Plant Data & Almanac):** `assets/data/plants_mn_twin_cities.json`, `assets/data/region_mn_twin_cities.json`, `src/core/almanac.gd`, `src/core/worklist.gd`, `tests/test_almanac.gd`, `tests/test_worklist.gd`, `tests/fixtures/almanac_*.json`.
+- **Agent 2 (Plant Data & Almanac):** `assets/data/plants_dallas_ga.json`, `assets/data/region_dallas_ga.json`, `src/core/almanac.gd`, `src/core/worklist.gd`, `tests/test_almanac.gd`, `tests/test_worklist.gd`, `tests/fixtures/almanac_*.json`.
 - **Agent 3 (Weather):** `src/core/weather.gd`, `src/core/weather_service.gd`, `assets/data/weather_*.json`, `tests/test_weather.gd`.
 - **Agent 4 (Today & Almanac UX):** `src/ui/today_view.gd`, `src/ui/almanac_view.gd`, `tests/test_today_ui.gd`, `tests/test_almanac_ui.gd`.
 - **Agent 5 (3D & Studio):** `src/scene/*.gd`, `src/ui/studio_view.gd`, `tests/test_scene_model.gd`, `tests/test_studio_logic.gd`.

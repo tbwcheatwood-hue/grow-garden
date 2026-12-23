@@ -336,6 +336,8 @@ static func _circle_tex(diameter: int, fill_color: Color, ring_color: Color) -> 
 	var key := "%d_%s_%s" % [diameter, fill_color.to_html(), ring_color.to_html()]
 	if _circle_cache.has(key):
 		return _circle_cache[key]
+	if _circle_cache.size() > 64:
+		_circle_cache.clear()
 	var img := Image.create(diameter, diameter, false, Image.FORMAT_RGBA8)
 	var c := (diameter - 1) * 0.5
 	for y in diameter:

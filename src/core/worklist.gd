@@ -44,11 +44,11 @@ static func _weather_rain_covers(weather: Dictionary, et0_mm: float) -> bool:
 	var periods = weather.get("periods", [])
 	if not (periods is Array):
 		return false
-	var total_precip := 0.0
+	var max_prob := 0.0
 	for p in periods:
 		if p is Dictionary:
-			total_precip += float(p.get("precip_prob_pct", 0)) / 100.0
-	return total_precip >= 0.6 and et0_mm <= 5.0
+			max_prob = maxf(max_prob, float(p.get("precip_prob_pct", 0)) / 100.0)
+	return max_prob >= 0.6 and et0_mm <= 5.0
 
 static func generate(project: Dictionary, pack: Dictionary, weather: Dictionary, week_start: String, filters: Dictionary = {}) -> Dictionary:
 	var base: Dictionary = GrowAlmanac.weekly_worklist(project, pack, weather, week_start)

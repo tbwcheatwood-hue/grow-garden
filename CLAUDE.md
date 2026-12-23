@@ -28,7 +28,6 @@ Do not touch files outside your ownership. Report needed store changes to the le
 
 ## Known machine state
 
-Region normals final (verified 2026-12-21): spring 32°F p50 = 04-23, fall 32°F p50 = 10-18, 176 freeze-free days.
-NWS grid for demo point 44.9633,-93.2683 resolved to MPX/108,71 in the latest live check.
+Default region (verified 2026-12-22): Dallas, GA (Paulding County) — lat 33.9237, lon -84.8408, USDA zone 8a, tz America/New_York, frost 04-10/11-05, ~210-day frost-free, Cfa. Region packs under assets/data/region_*.json.
 Plant pack ids must match sample_project.gd exactly. Bloom gap window for 2027 is 2027-08-25..2027-09-20,
 target date 2027-08-23, target screen studio.

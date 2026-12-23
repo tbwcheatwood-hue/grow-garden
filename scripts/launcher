@@ -19,12 +19,14 @@ else
 fi
 
 args=()
-for a in "${@:2}"; do
+for a in "$@"; do
 	args+=("$a")
 done
 
-# Use a per-user data folder only when the caller prefers it; otherwise Godot uses the
-# default user:// path for the G.R.O.W. custom user dir (grow-garden).
-export XDG_DATA_HOME="${GROW_APP_DATA_DIR:-${XDG_DATA_HOME:-}}"
+# Use a per-user data folder only when the caller prefers it; otherwise let Godot
+# use its default user:// path for the G.R.O.W. custom user dir (grow-garden).
+if [[ -n "${GROW_APP_DATA_DIR:-}" ]]; then
+	export XDG_DATA_HOME="$GROW_APP_DATA_DIR"
+fi
 
 exec "${GODOT[@]}" --path "$ROOT" "${args[@]}"

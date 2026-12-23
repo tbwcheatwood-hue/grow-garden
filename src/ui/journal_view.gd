@@ -52,24 +52,31 @@ func _build_quick_log() -> void:
 	row.add_child(input)
 	var parse_btn := UIKit.button("Parse with AI", "primary", "sm", 12)
 	parse_btn.pressed.connect(func() -> void:
+		if parse_btn.disabled:
+			return
+		parse_btn.disabled = true
 		var text = input.text.strip_edges()
 		if text == "":
 			Grow.show_toast("warning", "Enter text first.")
+			parse_btn.disabled = false
 			return
 		var schema := GrowAIActions.schema_journal_quick_log()
 		var messages := [{"role": "user", "content": text}]
 		var svc = get_node_or_null("/root/AIService")
 		if svc == null:
 			Grow.show_toast("warning", "AI unavailable.")
+			parse_btn.disabled = false
 			return
 		Grow.show_toast("info", "Parsing…")
 		var res = await svc.request_structured_json("journal_quick_log", schema, messages)
 		if not bool(res.get("ok", false)):
 			Grow.show_toast("error", str(res.get("error", "parse failed")))
+			parse_btn.disabled = false
 			return
 		var v := GrowAIActions.validate_journal_quick_log(Grow.project, res.get("data", {}))
 		if not bool(v.get("ok", false)):
 			Grow.show_toast("error", str(v.get("error", "invalid")))
+			parse_btn.disabled = false
 			return
 		var n = v.get("normalized", {})
 		var entry := {
@@ -87,9 +94,11 @@ func _build_quick_log() -> void:
 		if bool(r2.get("ok", false)):
 			input.text = ""
 			Grow.show_toast("success", "Journal entry added from AI parse.")
+			parse_btn.disabled = false
 			refresh()
 		else:
 			Grow.show_toast("error", str(r2.get("message", "Could not add.")))
+		parse_btn.disabled = false
 	)
 	row.add_child(parse_btn)
 	var lib_btn := UIKit.compact_button("Look up in Library", false, true, 120, 10)
@@ -216,6 +225,13 @@ func _diagnose_photo(path: String) -> void:
 		notes += " Treatments: " + ", ".join(treatments)
 	if tips.size() > 0:
 		notes += " Prevention: " + ", ".join(tips)
+	# Copy the photo into durable local media instead of storing the raw source path.
+	var photo_path := path
+	var project_id := str(Grow.project.get("id", ""))
+	if project_id != "":
+		var cpr := GrowJournal.copy_photo(project_id, path)
+		if bool(cpr.get("ok", false)):
+			photo_path = str(cpr.get("path", path))
 	var entry := {
 		"category": "pest_disease",
 		"notes": notes,
@@ -225,7 +241,7 @@ func _diagnose_photo(path: String) -> void:
 		"plant_id": "",
 		"harvest_weight_g": null,
 		"germination_pct": null,
-		"photo_paths": [path],
+		"photo_paths": [photo_path],
 		"weather_snapshot": {},
 	}
 	var r2 := Grow.add_journal_entry(entry)

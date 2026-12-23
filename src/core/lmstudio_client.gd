@@ -101,6 +101,9 @@ func _http_request(method: int, path: String, body: String = "", timeout: float 
 		var chunk := client.read_response_body_chunk()
 		if chunk.size() > 0:
 			body_bytes.append_array(chunk)
+			if body_bytes.size() > 10 * 1024 * 1024:
+				client.close()
+				return {"ok": false, "status": response_code, "body": "", "error": "response too large"}
 		await get_tree().process_frame
 	client.close()
 	var text := body_bytes.get_string_from_utf8()
@@ -255,6 +258,8 @@ func load_model(model_key: String, context_length: int = 8192, flash_attention: 
 	var r := await _http_request(HTTPClient.METHOD_POST, "/api/v1/models/load", body, float(config.get("timeout_sec", 60.0)))
 	if r["ok"] and int(r["status"]) in [200, 201]:
 		var parsed = JSON.parse_string(str(r["body"]))
+		if not (parsed is Dictionary or parsed is Array):
+			parsed = null
 		var res := {"ok": true, "data": parsed, "error": ""}
 		model_loaded.emit(res)
 		return res
@@ -267,6 +272,8 @@ func unload_model(instance_id: String) -> Dictionary:
 	var r := await _http_request(HTTPClient.METHOD_POST, "/api/v1/models/unload", body, float(config.get("timeout_sec", 60.0)))
 	if r["ok"] and int(r["status"]) in [200, 201]:
 		var parsed = JSON.parse_string(str(r["body"]))
+		if not (parsed is Dictionary or parsed is Array):
+			parsed = null
 		var res := {"ok": true, "data": parsed, "error": ""}
 		model_unloaded.emit(res)
 		return res

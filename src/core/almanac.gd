@@ -13,6 +13,97 @@ class_name GrowAlmanac
 const REGION_FIXTURE_PATH := "res://assets/data/region_dallas_ga.json"
 const PACK_FIXTURE_PATH := "res://assets/data/plants_mn_twin_cities.json"
 
+const KIND_LABELS := {
+	"start_indoors": "Start indoors",
+	"harden_off": "Harden off",
+	"transplant": "Transplant",
+	"direct_sow": "Direct sow",
+	"succession_sow": "Succession sow",
+	"harvest": "Harvest",
+	"care": "Care",
+	"bloom": "Bloom window",
+	"watch": "Watch",
+	"frost": "Watch",
+	"heat": "Watch",
+	"bloom_gap": "Bloom gap",
+	"note": "Note",
+}
+const KIND_COLORS := {
+	"start_indoors": Color("#3E7370"),
+	"harden_off": Color("#6F8B6F"),
+	"transplant": Color("#22513D"),
+	"direct_sow": Color("#B97845"),
+	"succession_sow": Color("#C68B45"),
+	"harvest": Color("#8E4D66"),
+	"care": Color("#5E665B"),
+	"bloom": Color("#8E6AA8"),
+	"bloom_gap": Color("#6D4A86"),
+	"watch": Color("#7A4E1B"),
+	"frost": Color("#7A4E1B"),
+	"heat": Color("#7A4E1B"),
+}
+const KIND_INITIALS := {
+	"start_indoors": "I",
+	"harden_off": "H",
+	"transplant": "T",
+	"direct_sow": "S",
+	"succession_sow": "2",
+	"harvest": "V",
+	"care": "C",
+	"bloom": "B",
+	"bloom_gap": "G",
+	"watch": "!",
+	"frost": "!",
+	"heat": "!",
+}
+
+static func kind_label(kind: String) -> String:
+	return str(KIND_LABELS.get(kind, kind.capitalize() if kind != "" else "Window"))
+
+static func kind_color(kind: String) -> Color:
+	return KIND_COLORS.get(kind, Color("#5E665B"))
+
+static func kind_initial(kind: String) -> String:
+	if KIND_INITIALS.has(kind):
+		return str(KIND_INITIALS[kind])
+	return kind.substr(0, 1).to_upper() if kind != "" else "·"
+
+static func item_start(it: Dictionary) -> String:
+	for k in ["_start", "start_date", "chosen_start", "suggested_start", "date", "start"]:
+		var v = it.get(k, "")
+		if v is String and GrowDates.is_valid_date(v):
+			return v
+	return ""
+
+static func item_end(it: Dictionary) -> String:
+	var s := item_start(it)
+	for k in ["_end", "end_date", "chosen_end", "suggested_end", "date", "end"]:
+		var v = it.get(k, "")
+		if v is String and GrowDates.is_valid_date(v):
+			return v
+	return s
+
+static func item_kind(it: Dictionary) -> String:
+	for k in ["_kind", "kind", "task_type", "type"]:
+		var v = str(it.get(k, ""))
+		if v != "":
+			return v
+	return "care"
+
+static func item_title(it: Dictionary) -> String:
+	for k in ["_title", "title", "label", "name"]:
+		var v = str(it.get(k, ""))
+		if v != "":
+			return v
+	return "Garden window"
+
+static func item_where(it: Dictionary) -> String:
+	for k in ["_where", "where", "bed_name", "location"]:
+		var v = str(it.get(k, ""))
+		if v != "":
+			return v
+	return ""
+
 static func _str(value: Variant) -> String:
 	if value == null:
 		return ""
@@ -164,7 +255,7 @@ static func baseline_freeze_dates(project: Dictionary, region: Dictionary, year:
 		"authority": "NOAA NCEI",
 		"url": str(fn.get("dataset_url", "")),
 		"station_url": str(fn.get("station_url", "")),
-		"coverage": "Station USW00014922, 1991–2020",
+		"coverage": "Station %s, %s" % [str(region.get("station", {}).get("id", "")), str(fn.get("period", "1991-2020"))],
 		"observed_at": "",
 		"issued_at": "",
 		"fetched_at": "",
@@ -494,8 +585,6 @@ static func _schedule_one(project: Dictionary, pack: Dictionary, region: Diction
 	}
 	return task
 
-static func _julian_century_of_freeze_base(baseline: Dictionary) -> float:
-	return float(GrowDates.date_to_ordinal(str(baseline.get("spring", "2027-04-23")))) / 36525.0
 
 static func _succession_id(id: String, project: Dictionary, pack: Dictionary, region: Dictionary, instance: Dictionary, plant: Dictionary, year0: int, rule: Dictionary, successions: Dictionary) -> String:
 	var anchor_rule_id : String = str(rule.get("id", ""))
@@ -786,7 +875,7 @@ static func _instance_spread_area(project: Dictionary, pack: Dictionary, inst: D
 
 static func almanac_items(project: Dictionary, pack: Dictionary, bed_id: String = "", plant_id: String = "", category: String = "", kind: String = "", task_type: String = "") -> Array:
 	var items: Array = []
-	var schedule: Array = build_schedule(project, pack, 2027)
+	var schedule: Array = build_schedule(project, pack, int(project.get("planning_year", 2027)))
 	for task in schedule:
 		if bed_id != "" and str(task.get("bed_id", "")) != bed_id:
 			continue
@@ -983,7 +1072,7 @@ static func _bed_has_soil_obs_this_season(project: Dictionary, bed_id: String, t
 	return false
 
 static func _next_soil_dependent_task(project: Dictionary, pack: Dictionary, bed_id: String, today: String) -> Dictionary:
-	var schedule: Array = build_schedule(project, pack, 2027)
+	var schedule: Array = build_schedule(project, pack, int(project.get("planning_year", 2027)))
 	var best : Dictionary = {}
 	var best_start := 999999
 	for task in schedule:
@@ -1005,7 +1094,7 @@ static func _next_soil_dependent_task(project: Dictionary, pack: Dictionary, bed
 	return best
 
 static func _task_cards_today(project: Dictionary, pack: Dictionary, today: String) -> Array:
-	var schedule: Array = build_schedule(project, pack, 2027)
+	var schedule: Array = build_schedule(project, pack, int(project.get("planning_year", 2027)))
 	var cards: Array = []
 	var seen: Dictionary = {}
 	for task in schedule:
@@ -1090,7 +1179,7 @@ static func _watch_cards(weather_snapshot: Dictionary, today: String) -> Array:
 
 static func _plan_ahead_cards(project: Dictionary, pack: Dictionary, today: String) -> Array:
 	var cards: Array = []
-	var schedule: Array = build_schedule(project, pack, 2027)
+	var schedule: Array = build_schedule(project, pack, int(project.get("planning_year", 2027)))
 	var window: int = 21
 	var future_start : String = GrowDates.add_days(today, 1)
 	var future_end : String = GrowDates.add_days(today, window)
@@ -1199,7 +1288,7 @@ static func weekly_worklist(project: Dictionary, pack: Dictionary, weather_snaps
 	var week_end := GrowDates.add_days(week_start, 6)
 	var region := load_region()
 	var items: Array = []
-	var schedule: Array = build_schedule(project, pack, 2027)
+	var schedule: Array = build_schedule(project, pack, int(project.get("planning_year", 2027)))
 	for task in schedule:
 		var id : String = str(task.get("id", ""))
 		if not id.begins_with("task:"):
@@ -1360,8 +1449,8 @@ static func fall_planting_tasks(project: Dictionary, pack: Dictionary, year: int
 				continue
 			if str(rule.get("anchor", "")) != "last_spring_freeze":
 				continue
-			var start_off := _num(rule.get("start_offset_days", 0))
-			var end_off := _num(rule.get("end_offset_days", 0))
+			var start_off := maxf(0.0, _num(rule.get("start_offset_days", 0)))
+			var end_off := maxf(0.0, _num(rule.get("end_offset_days", 0)))
 			var f_start := GrowDates.add_days(fall_freeze, -end_off)
 			var f_end := GrowDates.add_days(fall_freeze, -start_off)
 			if f_start == "" or f_end == "":
@@ -1431,7 +1520,51 @@ static func gdd_harvest_shift(project: Dictionary, pack: Dictionary, inst: Dicti
 	return {"shifted_days": 0, "adjusted_days": base_days, "gdd_base_f": gdd_base, "target_gdd": target_gdd}
 
 static func rotation_warnings(project: Dictionary, pack: Dictionary) -> Array:
-	return []
+	var out: Array = []
+	var by_bed: Dictionary = {}
+	for h in project.get("season_history", []):
+		if not (h is Dictionary):
+			continue
+		var bid := str(h.get("bed_id", ""))
+		if bid == "":
+			continue
+		if not by_bed.has(bid):
+			by_bed[bid] = []
+		by_bed[bid].append(h)
+	for bid in by_bed.keys():
+		var entries: Array = by_bed[bid]
+		var family_years: Dictionary = {}
+		for h in entries:
+			var fam := str(h.get("botanical_family", ""))
+			if fam == "":
+				fam = str(h.get("plant_id", ""))
+			if fam == "":
+				continue
+			var yr := int(h.get("year", 0))
+			if not family_years.has(fam):
+				family_years[fam] = []
+			family_years[fam].append(yr)
+		for fam in family_years.keys():
+			var yrs: Array = family_years[fam]
+			var distinct: Dictionary = {}
+			for y in yrs:
+				distinct[str(y)] = true
+			if distinct.size() < 2:
+				continue
+			var sorted_years: Array = []
+			for y in distinct.keys():
+				sorted_years.append(int(y))
+			sorted_years.sort()
+			var span := int(sorted_years[sorted_years.size() - 1]) - int(sorted_years[0])
+			if span > 3:
+				continue
+			out.append({
+				"bed_id": bid,
+				"family": fam,
+				"years": sorted_years,
+				"message": "Bed %s: %s repeated within %d years; rotate to reduce disease carryover." % [bid, fam, span],
+			})
+	return out
 
 static func is_warm_zone_region(region: Dictionary) -> bool:
 	return is_warm_zone(region)

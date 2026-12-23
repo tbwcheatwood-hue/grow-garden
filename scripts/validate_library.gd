@@ -58,8 +58,16 @@ func _run() -> void:
 		if (e.get("sections", []) as Array).is_empty(): empty += 1
 		if (e.get("tags", []) as Array).is_empty(): empty += 1
 		if (e.get("actionable_steps", []) as Array).is_empty(): empty += 1
+	# calculator_id validity
+	var valid_calc := {"raised_bed_soil":1,"raised_bed_volume":1,"compost_cn":1,"fertilizer_rate":1,"cover_crop_seed":1,"cover_crop_seed_rate":1,"irrigation_rainwater":1,"irrigation_runtime":1,"rainwater_catchment":1,"poultry_space_feed":1,"poultry_space":1,"":1}
+	var bad_calc := 0
+	for e in all:
+		var cid := str(e.get("calculator_id", ""))
+		if not valid_calc.has(cid):
+			bad_calc += 1
+			print("  BAD CALCULATOR", str(e.get("id", "")), cid)
 
-	var ok := dup == 0 and bad == 0 and broken == 0 and empty == 0 and total >= 100
+	var ok := dup == 0 and bad == 0 and broken == 0 and empty == 0 and bad_calc == 0 and total >= 100
 	print("Duplicates:", dup, "Schema failures:", bad, "Broken links:", broken, "Empty fields:", empty)
 	if ok:
 		print("VALIDATION PASSED")

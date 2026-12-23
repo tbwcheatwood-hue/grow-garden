@@ -1,6 +1,5 @@
 extends RefCounted
 class_name GrowExports
-const AlmanacView = preload("res://src/ui/almanac_view.gd")
 ## Production exporters: ICS calendar, seed shopping list (MD+CSV), bed maps (SVG+PNG).
 
 static func _slug(text: String) -> String:
@@ -157,7 +156,9 @@ static func export_shopping_list(project: Dictionary, pack: Dictionary, path: St
 	if format == "csv":
 		text += "Plant,Need,Have,Viability%,Status\n"
 		for r in rows:
-			text += "\"%s\",%d,%d,%d,%s\n" % [str(r.plant).replace("\"", "\"\""), r.need, r.have, r.viability, r.status]
+			var pname := _csv_field(str(r.plant))
+			var pstatus := _csv_field(str(r.status))
+			text += "%s,%d,%d,%d,%s\n" % [pname, r.need, r.have, r.viability, pstatus]
 	else:
 		text += "# Seed & Transplant Shopping List\n\n"
 		text += "| Plant | Need | Have | Viability | Status |\n"
@@ -240,7 +241,7 @@ static func export_bed_map_svg(project: Dictionary, path: String) -> Dictionary:
 	return {"ok": true, "path": path, "message": ""}
 
 static func _escape_xml(t: String) -> String:
-	return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+	return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&apos;")
 
 static func export_bed_map_png(project: Dictionary, path: String, viewport_size: Vector2i = Vector2i(1200, 900)) -> Dictionary:
 	# Render via SubViewport; safe cleanup. In headless, may produce empty; still attempt.
@@ -275,11 +276,16 @@ static func export_bed_map_png(project: Dictionary, path: String, viewport_size:
 		root.add_child(lbl)
 	# Add to scene tree temporarily to render
 	var tree := Engine.get_main_loop()
-	if tree is SceneTree:
-		tree.root.add_child(vp)
+	if not (tree is SceneTree):
+		vp.queue_free()
+		root.queue_free()
+		return {"ok": false, "message": "Not in a scene tree; cannot render PNG."}
+	tree.root.add_child(vp)
+	await tree.process_frame
+	await tree.process_frame
 	var img := vp.get_texture().get_image()
 	# cleanup
-	if tree is SceneTree and vp.get_parent() != null:
+	if vp.get_parent() != null:
 		vp.get_parent().remove_child(vp)
 	vp.queue_free()
 	root.queue_free()
@@ -293,6 +299,14 @@ static func export_bed_map_png(project: Dictionary, path: String, viewport_size:
 # --- Worklist HTML (moved from almanac_view) ---
 static func _esc(text: String) -> String:
 	return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
+static func _csv_field(text: String) -> String:
+	# Quote field and neutralize formula injection.
+	var t := text
+	if t != "" and t[0] in ["=", "+", "-", "@", "\t", "\r"]:
+		t = "'" + t
+	t = t.replace("\"", "\"\"")
+	return "\"" + t + "\""
 
 static func _html_range(a: String, b: String) -> String:
 	if not GrowDates.is_valid_date(a):
@@ -393,9 +407,9 @@ static func build_worklist_html(wl: Dictionary) -> String:
 		if not (raw is Dictionary):
 			continue
 		var it: Dictionary = raw
-		var kind := AlmanacView.item_kind(it)
-		var title_s := AlmanacView.item_title(it)
-		var where_s := AlmanacView.item_where(it)
+		var kind := GrowAlmanac.item_kind(it)
+		var title_s := GrowAlmanac.item_title(it)
+		var where_s := GrowAlmanac.item_where(it)
 		var sug_s := str(it.get("suggested_start", it.get("start_date", "")))
 		var sug_e := str(it.get("suggested_end", it.get("end_date", sug_s)))
 		var cho_s := str(it.get("chosen_start", ""))
@@ -406,21 +420,21 @@ static func build_worklist_html(wl: Dictionary) -> String:
 		var limits := str(it.get("limitations", ""))
 		var status := str(it.get("status", ""))
 		if kind in ["bloom", "bloom_gap", "watch", "frost", "heat"]:
-			sug_s = AlmanacView.item_start(it)
-			sug_e = AlmanacView.item_end(it)
+			sug_s = GrowAlmanac.item_start(it)
+			sug_e = GrowAlmanac.item_end(it)
 			cho_s = ""
 			cho_e = ""
 		var date_bits: Array = []
 		if kind == "bloom":
 			date_bits.append("Expected window: " + _html_range(sug_s, sug_e))
 		elif kind in ["bloom_gap", "watch", "frost", "heat"]:
-			date_bits.append(_html_range(AlmanacView.item_start(it), AlmanacView.item_end(it)))
+			date_bits.append(_html_range(GrowAlmanac.item_start(it), GrowAlmanac.item_end(it)))
 		else:
 			date_bits.append("Suggested: " + _html_range(sug_s, sug_e))
 			if cho_s != "" and GrowDates.is_valid_date(cho_s):
 				date_bits.append("Chosen: " + _html_range(cho_s, cho_e if GrowDates.is_valid_date(cho_e) else cho_s))
 			date_bits.append("Actual: " + (_html_range(act_s, act_s) if GrowDates.is_valid_date(act_s) else "not recorded"))
-		var tcell := "<span class=\"kind\" style=\"background:%s\">%s</span><span class=\"title\">%s</span>" % [GrowAlmanacView.kind_color(kind).to_html(false), _esc(GrowAlmanacView.kind_initial(kind)), _esc(title_s)]
+		var tcell := "<span class=\"kind\" style=\"background:%s\">%s</span><span class=\"title\">%s</span>" % [GrowAlmanac.kind_color(kind).to_html(false), _esc(GrowAlmanac.kind_initial(kind)), _esc(title_s)]
 		if where_s != "":
 			tcell += "<div class=\"sub\">%s</div>" % _esc(where_s)
 		if basis != "":
@@ -431,7 +445,7 @@ static func build_worklist_html(wl: Dictionary) -> String:
 		if status != "" and status != "open" and status != "info":
 			status_html = "<div class=\"sub\">Status: %s</div>" % _esc(status.capitalize())
 		out.append("<tr><td>%s%s</td><td>%s</td><td><span class=\"chip\">%s</span></td><td class=\"dates\">%s</td></tr>" % [
-			_esc(GrowAlmanacView.kind_label(kind)), status_html, tcell, _esc(evidence if evidence != "" else GrowSchema.evidence_label(str(it.get("evidence_kind", "")))), "<br>".join(date_bits),
+			_esc(GrowAlmanac.kind_label(kind)), status_html, tcell, _esc(evidence if evidence != "" else GrowSchema.evidence_label(str(it.get("evidence_kind", "")))), "<br>".join(date_bits),
 		])
 	out.append("</tbody></table>")
 	if not notes.is_empty():
@@ -471,10 +485,13 @@ static func export_year_review(project: Dictionary, pack: Dictionary, path: Stri
 	lines.append("Project: %s" % str(project.get("name", "Garden")))
 	lines.append("Region: %s" % str(project.get("region", {}).get("label", "")))
 	lines.append("")
-	# Harvest observations
+	# Harvest entries (prefer journal_entries, fall back to observations)
 	var harvests: Array = []
-	for obs in project.get("observations", []):
-		if obs is Dictionary and str(obs.get("kind", "")) == "harvest":
+	var source := project.get("journal_entries", [])
+	if not (source is Array) or source.is_empty():
+		source = project.get("observations", [])
+	for obs in source:
+		if obs is Dictionary and (str(obs.get("kind", "")) == "harvest" or str(obs.get("category", "")) == "harvest"):
 			harvests.append(obs)
 	lines.append("## Harvests (%d)" % harvests.size())
 	for h in harvests:

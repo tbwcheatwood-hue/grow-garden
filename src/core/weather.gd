@@ -16,7 +16,7 @@ const LIVE_AFTER_MINUTES := 5
 const STALE_AFTER_MINUTES := 120
 const FROST_NIGHT_THRESHOLD_F := 36
 const HEAT_DAY_THRESHOLD_F := 90
-const USER_AGENT := "grow-garden/0.1 (local desktop app)"
+const USER_AGENT := "grow-garden/0.1 (local desktop app; contact: support@grow-garden.app)"
 const NWS_ACCEPT := "application/geo+json"
 const NWS_POINTS_BASE := "https://api.weather.gov"
 const SAMPLE_OFFLINE_LABEL := "Offline sample — not a forecast"
@@ -76,9 +76,15 @@ static func _parse_json_arg(data, raw_text: String = ""):
 	if data is Dictionary or data is Array:
 		return data
 	if data is String and data.strip_edges() != "":
-		return JSON.parse_string(data)
+		var r1 = JSON.parse_string(data)
+		if r1 is Dictionary or r1 is Array:
+			return r1
+		return null
 	if raw_text.strip_edges() != "":
-		return JSON.parse_string(raw_text)
+		var r2 = JSON.parse_string(raw_text)
+		if r2 is Dictionary or r2 is Array:
+			return r2
+		return null
 	return null
 
 static func _nws_error_message(doc) -> String:
@@ -468,17 +474,17 @@ static func _location_key(location: Dictionary) -> String:
 static func _sample_place(location: Dictionary) -> String:
 	if location.has("label") and _str(location["label"]) != "":
 		return _str(location["label"])
-	var lat := _to_float(location.get("latitude", 44.9633), 44.9633)
-	var lon := _to_float(location.get("longitude", -93.2683), -93.2683)
-	if absf(lat - 44.9633) < 0.05 and absf(lon - -93.2683) < 0.05:
-		return "Minneapolis, MN (sample location)"
+	var lat := _to_float(location.get("latitude", 33.9237), 33.9237)
+	var lon := _to_float(location.get("longitude", -84.8408), -84.8408)
+	if absf(lat - 33.9237) < 0.05 and absf(lon - -84.8408) < 0.05:
+		return "Dallas, GA (sample location)"
 	return "the selected location (%.4f, %.4f)" % [lat, lon]
 
 static func _sample_offset(location: Dictionary) -> String:
-	## Sample periods are illustrative. The sample location uses U.S. Central time;
+	## Sample periods are illustrative. The sample location uses U.S. Eastern time;
 	## other locations use the computer's current local offset so dates stay consistent.
 	var tz := _str(location.get("timezone", ""))
-	if tz == "America/Chicago" or _location_key(location) == GrowSchema.REGION_ID:
+	if tz == "America/New_York" or _location_key(location) == GrowSchema.REGION_ID:
 		# These demo scenarios are spring/summer-like; daylight time is the honest display offset for the illustration.
 		return "-05:00"
 	var bias := int(Time.get_time_zone_from_system().get("bias", 0))
@@ -863,10 +869,10 @@ static func watering_deficit(snapshot: Dictionary) -> Dictionary:
 	var precip: Array = agr.get("precip_mm", [])
 	var et0_val := 0.0
 	for x in et0:
-		et0_val += _to_float(x, 0.0)
+		et0_val += maxf(0.0, _to_float(x, 0.0))
 	var rain_val := 0.0
 	for x in precip:
-		rain_val += _to_float(x, 0.0)
+		rain_val += maxf(0.0, _to_float(x, 0.0))
 	var deficit_mm := maxf(0.0, et0_val - rain_val * 0.7)  # 70% effective rainfall
 	var deficit_in := deficit_mm / 25.4
 	var guidance := "Deep water"
@@ -932,7 +938,10 @@ static func soil_temp_f_from_c(c: float) -> float:
 # ---------------------------------------------------------------------------
 
 static func gdd_daily(tmax_c: float, tmin_c: float, tbase_c: float) -> float:
-	var avg := (tmax_c + tmin_c) / 2.0
+	# Clamp tmin to tbase (and tmax to at least tbase) before averaging, per standard GDD method.
+	var tmin_clamped := maxf(tmin_c, tbase_c)
+	var tmax_clamped := maxf(tmax_c, tmin_clamped)
+	var avg := (tmax_clamped + tmin_clamped) / 2.0
 	return maxf(0.0, avg - tbase_c)
 
 static func gdd_accumulate_series(tmax: Array, tmin: Array, tbase_c: float) -> float:

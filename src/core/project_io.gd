@@ -73,6 +73,10 @@ static func validate_project(p: Dictionary) -> String:
 	return _validate_v2(p)
 
 static func _validate_v2(p: Dictionary) -> String:
+	const MAX_ARRAY := 100000
+	for key in ["beds", "hardscape", "plant_instances", "observations", "photos", "plant_overrides", "provenance", "journal_entries", "seed_vault", "custom_plants", "season_history"]:
+		if p.has(key) and p.get(key) is Array and (p.get(key) as Array).size() > MAX_ARRAY:
+			return "The project's '%s' list is too large." % key
 	for key in ["beds", "hardscape", "plant_instances", "observations", "photos", "plant_overrides", "provenance"]:
 		if not (p.get(key) is Array):
 			return "The project is missing a valid '%s' list." % key

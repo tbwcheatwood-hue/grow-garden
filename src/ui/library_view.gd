@@ -396,7 +396,7 @@ func _render_article(e: Dictionary) -> void:
 		if bed_id == "":
 			Grow.show_toast("warning", "Select a bed first.")
 			return
-		GrowLibraryDB.pin_to_bed(id, bed_id)
+		GrowLibraryDB.pin_to_bed(bed_id, id)
 		Grow.show_toast("success", "Pinned to active bed.")
 	)
 	nav.add_child(pinbtn)

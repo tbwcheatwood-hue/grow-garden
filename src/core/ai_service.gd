@@ -61,6 +61,9 @@ func stream_chat(req_id: String, messages: Array, opts: Dictionary = {}) -> void
 	var use_stateful := bool(config.get("use_stateful_chat", true))
 	var temp := float(opts.get("temperature", config.get("temperature_chat", 0.4)))
 	var model := str(opts.get("model", config.get("chat_model", "")))
+	if model.strip_edges() == "":
+		request_failed.emit(req_id, "no model configured")
+		return
 	var mode := str(opts.get("mode", "native"))  # native|openai
 	# Decide endpoint
 	var is_native := use_stateful and mode == "native"
@@ -218,7 +221,32 @@ func stream_chat(req_id: String, messages: Array, opts: Dictionary = {}) -> void
 			await get_tree().process_frame
 			continue
 		await get_tree().process_frame
-	# finalize: handle any leftover
+	# finalize: process any leftover bytes in buffer (final chunk without trailing newline)
+	if buffer.size() > 0:
+		var leftover_text := buffer.get_string_from_utf8()
+		buffer = PackedByteArray()
+		for line_raw in leftover_text.split("\n"):
+			var line := line_raw.strip_edges()
+			if line == "":
+				continue
+			if is_native:
+				var nd := _parse_native_line(req_id, line)
+				if nd.has("content") and nd["content"] != "":
+					full_text += str(nd["content"])
+				if nd.has("reasoning") and nd["reasoning"] != "":
+					reasoning_text += str(nd["reasoning"])
+				if nd.has("response_id") and str(nd["response_id"]) != "":
+					response_id = str(nd["response_id"])
+				if nd.has("stats") and nd["stats"] is Dictionary and not (nd["stats"] as Dictionary).is_empty():
+					stats = nd["stats"]
+			else:
+				var parsed_delta := _parse_openai_line(line)
+				if parsed_delta.has("content") and parsed_delta["content"] != "":
+					full_text += str(parsed_delta["content"])
+					stream_delta.emit(req_id, str(parsed_delta["content"]))
+				if parsed_delta.has("reasoning") and parsed_delta["reasoning"] != "":
+					reasoning_text += str(parsed_delta["reasoning"])
+					reasoning_delta.emit(req_id, str(parsed_delta["reasoning"]))
 	http.close()
 	if cancelled:
 		_active_streams.erase(req_id)
@@ -341,7 +369,8 @@ func request_structured_json(req_id: String, schema_name: String, schema: Dictio
 		}
 	}
 	var url := _host()
-	var r := await _http_simple(HTTPClient.METHOD_POST, "/v1/chat/completions", JSON.stringify(body), float(config.get("timeout_sec", 60.0)))
+	var endpoint := str(config.get("structured_endpoint", "/v1/chat/completions"))
+	var r := await _http_simple(HTTPClient.METHOD_POST, endpoint, JSON.stringify(body), float(config.get("timeout_sec", 60.0)))
 	if not r["ok"]:
 		return {"ok": false, "data": null, "stats": {}, "error": str(r.get("error",""))}
 	if int(r["status"]) >= 400:
@@ -369,8 +398,12 @@ func _strip_code_fence(s: String) -> String:
 		var nl := t.find("\n")
 		if nl >= 0:
 			t = t.substr(nl + 1)
-		if t.ends_with("```"):
-			t = t.substr(0, t.length() - 3)
+		else:
+			t = t.substr(3)
+		# Remove a trailing fence even if followed by whitespace.
+		var close := t.rfind("```")
+		if close >= 0:
+			t = t.substr(0, close)
 	return t.strip_edges()
 
 # ------------------------------------------------------------------

@@ -150,8 +150,8 @@ func _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 func _estimate_zone(lat: float, lon: float) -> String:
 	var a := _nearest_anchor(lat, lon)
 	if a.is_empty():
-		return "7a"
-	return str(a.get("usda_zone", "7a"))
+		return "8a"
+	return str(a.get("usda_zone", "8a"))
 
 func _estimate_spring(lat: float, lon: float) -> String:
 	var a := _nearest_anchor(lat, lon)
@@ -211,7 +211,7 @@ func _preset_to_location(p: Dictionary) -> Dictionary:
 		"lat": float(p.get("lat", 0.0)),
 		"lon": float(p.get("lon", 0.0)),
 		"timezone": str(p.get("timezone", "UTC")),
-		"usda_zone": str(p.get("usda_zone", "7a")),
+		"usda_zone": str(p.get("usda_zone", "8a")),
 		"last_spring_frost_md": str(p.get("last_spring_frost_md", "04-01")),
 		"first_fall_frost_md": str(p.get("first_fall_frost_md", "10-15")),
 		"climate_source": str(p.get("climate_source", "preset")),
@@ -232,6 +232,8 @@ func _read_json(path: String) -> Variant:
 		return {}
 	var parsed = JSON.parse_string(f.get_as_text())
 	f.close()
+	if not (parsed is Dictionary or parsed is Array):
+		return {}
 	return parsed if parsed != null else {}
 
 func _is_offline() -> bool:

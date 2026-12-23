@@ -8,7 +8,13 @@ signal snapshot_changed(snapshot: Dictionary)
 signal loading_changed(is_loading: bool)
 
 const WEATHER_DIR := "user://weather"
-const USER_CACHE_PATH := "user://weather_cache.json"
+const USER_CACHE_BASE := "user://weather_cache"
+
+func _user_cache_path(loc: Dictionary) -> String:
+	var key := _safe_key(loc)
+	if key == "":
+		key = "default"
+	return USER_CACHE_BASE + "_" + key + ".json"
 const POINTS_TIMEOUT_SEC := 8.0
 const FORECAST_TIMEOUT_SEC := 8.0
 const OPEN_METEO_BASE := "https://api.open-meteo.com/v1/forecast"
@@ -180,17 +186,17 @@ func _location() -> Dictionary:
 		var loc: Dictionary = g.project.get("location", {}).duplicate(true)
 		var reg: Dictionary = g.project.get("region", {})
 		loc["region_id"] = str(reg.get("id", GrowSchema.REGION_ID))
-		loc["timezone"] = str(loc.get("timezone", reg.get("timezone", "America/Chicago")))
+		loc["timezone"] = str(loc.get("timezone", reg.get("timezone", "America/New_York")))
 		if not loc.has("latitude"):
-			loc["latitude"] = reg.get("latitude", 44.9633)
+			loc["latitude"] = reg.get("latitude", 33.9237)
 		if not loc.has("longitude"):
-			loc["longitude"] = reg.get("longitude", -93.2683)
+			loc["longitude"] = reg.get("longitude", -84.8408)
 		if not loc.has("label"):
 			loc["label"] = reg.get("label", "Selected location")
 		return loc
 	return {
-		"region_id": GrowSchema.REGION_ID, "label": "Minneapolis, MN (sample location)",
-		"latitude": 44.9633, "longitude": -93.2683, "timezone": "America/Chicago", "mode": "demo",
+		"region_id": GrowSchema.REGION_ID, "label": "Dallas, GA (sample location)",
+		"latitude": 33.9237, "longitude": -84.8408, "timezone": "America/New_York", "mode": "demo",
 	}
 
 func _is_offline() -> bool:
@@ -268,9 +274,14 @@ func _read_project_cache(loc: Dictionary) -> Dictionary:
 	return {}
 
 func _read_user_cache(loc: Dictionary) -> Dictionary:
-	if not FileAccess.file_exists(USER_CACHE_PATH):
+	var cache_path := _user_cache_path(loc)
+	if not FileAccess.file_exists(cache_path):
+		# Legacy single-file cache fallback.
+		if FileAccess.file_exists(USER_CACHE_BASE + ".json"):
+			cache_path = USER_CACHE_BASE + ".json"
+	if not FileAccess.file_exists(cache_path):
 		return {}
-	var f := FileAccess.open(USER_CACHE_PATH, FileAccess.READ)
+	var f := FileAccess.open(cache_path, FileAccess.READ)
 	if f == null:
 		return {}
 	var parsed = JSON.parse_string(f.get_as_text())
@@ -298,7 +309,17 @@ func _persist_cache(fresh: Dictionary) -> void:
 	if g != null and not g.project.is_empty():
 		g.set_weather_cache(fresh)
 	_ensure_weather_dir()
-	var f := FileAccess.open(USER_CACHE_PATH, FileAccess.WRITE)
+	var lk := str(fresh.get("location_key", ""))
+	if lk == "":
+		lk = "default"
+	var safe := ""
+	for ch in lk.to_lower():
+		if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_":
+			safe += ch
+	if safe == "":
+		safe = "default"
+	var cache_path := USER_CACHE_BASE + "_" + safe + ".json"
+	var f := FileAccess.open(cache_path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(fresh, "  ") + "\n")
 		f.close()
@@ -322,17 +343,17 @@ func _finish_failure(loc: Dictionary, error_message: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _points_url(loc: Dictionary) -> String:
-	var lat := float(loc.get("latitude", 44.9633))
-	var lon := float(loc.get("longitude", -93.2683))
+	var lat := float(loc.get("latitude", 33.9237))
+	var lon := float(loc.get("longitude", -84.8408))
 	return "%s/points/%.4f,%.4f" % [GrowWeather.NWS_POINTS_BASE, lat, lon]
 
 func _alerts_url(loc: Dictionary) -> String:
-	var lat := float(loc.get("latitude", 44.9633))
-	var lon := float(loc.get("longitude", -93.2683))
+	var lat := float(loc.get("latitude", 33.9237))
+	var lon := float(loc.get("longitude", -84.8408))
 	return "%s/alerts/active?point=%.4f,%.4f" % [GrowWeather.NWS_POINTS_BASE, lat, lon]
 
 func _safe_key(loc: Dictionary) -> String:
-	var raw := "%s_%.4f_%.4f" % [_loc_key(loc), float(loc.get("latitude", 44.9633)), float(loc.get("longitude", -93.2683))]
+	var raw := "%s_%.4f_%.4f" % [_loc_key(loc), float(loc.get("latitude", 33.9237)), float(loc.get("longitude", -84.8408))]
 	var out := ""
 	for ch in raw.to_lower():
 		if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_":
@@ -414,58 +435,70 @@ func _get_json(url: String, timeout_sec: float = 8.0) -> Dictionary:
 	## One short-timeout HTTPS GET. Returns {ok, status, data, text, error}. Never called offline.
 	if _is_offline():
 		return {"ok": false, "status": 0, "data": null, "text": "", "error": "Offline mode — no network request was made."}
-	var req := HTTPRequest.new()
-	req.timeout = clampf(timeout_sec, 1.0, 8.0)
-	req.accept_gzip = true
-	add_child(req)
-	var headers := PackedStringArray([
-		"User-Agent: " + GrowWeather.USER_AGENT,
-		"Accept: " + GrowWeather.NWS_ACCEPT,
-	])
-	var err := req.request(url, headers, HTTPClient.METHOD_GET)
-	if err != OK:
+	var last_result: Dictionary = {"ok": false, "status": 0, "data": null, "text": "", "error": ""}
+	for attempt in range(3):
+		var req := HTTPRequest.new()
+		req.timeout = clampf(timeout_sec, 1.0, 8.0)
+		req.accept_gzip = true
+		add_child(req)
+		var headers := PackedStringArray([
+			"User-Agent: " + GrowWeather.USER_AGENT,
+			"Accept: " + GrowWeather.NWS_ACCEPT,
+		])
+		var err := req.request(url, headers, HTTPClient.METHOD_GET)
+		if err != OK:
+			req.queue_free()
+			last_result = {"ok": false, "status": 0, "data": null, "text": "", "error": "Could not start the weather request (%s)." % error_string(err)}
+			break
+		var res: Array = await req.request_completed
 		req.queue_free()
-		return {"ok": false, "status": 0, "data": null, "text": "", "error": "Could not start the weather request (%s)." % error_string(err)}
-	var res: Array = await req.request_completed
-	req.queue_free()
-	var result_code := int(res[0])
-	var status := int(res[1])
-	var body = res[3] if res.size() > 3 else PackedByteArray()
-	var text := ""
-	if body is PackedByteArray:
-		text = body.get_string_from_utf8()
-	elif body is String:
-		text = body
-	if result_code != HTTPRequest.RESULT_SUCCESS:
-		var reason := "request failed"
-		match result_code:
-			HTTPRequest.RESULT_TIMEOUT:
-				reason = "request timed out"
-			HTTPRequest.RESULT_CANT_CONNECT:
-				reason = "could not connect"
-			HTTPRequest.RESULT_CANT_RESOLVE:
-				reason = "could not resolve the host"
-			HTTPRequest.RESULT_CONNECTION_ERROR:
-				reason = "connection error"
-			HTTPRequest.RESULT_NO_RESPONSE:
-				reason = "no response"
-			HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR:
-				reason = "secure connection failed"
-			HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED:
-				reason = "response was too large"
-		return {"ok": false, "status": status, "data": null, "text": text, "error": "NWS %s: %s." % [url.get_file(), reason]}
-	var parsed = JSON.parse_string(text) if text.strip_edges() != "" else null
-	if status < 200 or status >= 300:
-		var detail := GrowWeather._nws_error_message(parsed) if parsed != null else ""
-		var msg := "NWS returned HTTP %d" % status
-		if detail != "":
-			msg += ": " + detail.substr(0, 180)
-		else:
-			msg += "."
-		return {"ok": false, "status": status, "data": parsed, "text": text, "error": msg}
-	if parsed == null:
-		return {"ok": false, "status": status, "data": null, "text": text, "error": "NWS returned a response that was not valid JSON."}
-	return {"ok": true, "status": status, "data": parsed, "text": text, "error": ""}
+		var result_code := int(res[0])
+		var status := int(res[1])
+		var body = res[3] if res.size() > 3 else PackedByteArray()
+		var text := ""
+		if body is PackedByteArray:
+			text = body.get_string_from_utf8()
+		elif body is String:
+			text = body
+		if result_code != HTTPRequest.RESULT_SUCCESS:
+			var reason := "request failed"
+			match result_code:
+				HTTPRequest.RESULT_TIMEOUT:
+					reason = "request timed out"
+				HTTPRequest.RESULT_CANT_CONNECT:
+					reason = "could not connect"
+				HTTPRequest.RESULT_CANT_RESOLVE:
+					reason = "could not resolve the host"
+				HTTPRequest.RESULT_CONNECTION_ERROR:
+					reason = "connection error"
+				HTTPRequest.RESULT_NO_RESPONSE:
+					reason = "no response"
+				HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR:
+					reason = "secure connection failed"
+				HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED:
+					reason = "response was too large"
+			last_result = {"ok": false, "status": status, "data": null, "text": text, "error": "NWS %s: %s." % [url.get_file(), reason]}
+			break
+		var parsed = JSON.parse_string(text) if text.strip_edges() != "" else null
+		if status in [429, 500, 502, 503, 504] and attempt < 2:
+			await get_tree().create_timer(0.5 * float(attempt + 1)).timeout
+			last_result = {"ok": false, "status": status, "data": parsed, "text": text, "error": "NWS returned HTTP %d." % status}
+			continue
+		if status < 200 or status >= 300:
+			var detail := GrowWeather._nws_error_message(parsed) if parsed != null else ""
+			var msg := "NWS returned HTTP %d" % status
+			if detail != "":
+				msg += ": " + detail.substr(0, 180)
+			else:
+				msg += "."
+			last_result = {"ok": false, "status": status, "data": parsed, "text": text, "error": msg}
+			break
+		if parsed == null:
+			last_result = {"ok": false, "status": status, "data": null, "text": text, "error": "NWS returned a response that was not valid JSON."}
+			break
+		last_result = {"ok": true, "status": status, "data": parsed, "text": text, "error": ""}
+		break
+	return last_result
 
 func _fetch_open_meteo(loc: Dictionary) -> Dictionary:
 	var lat := float(loc.get("latitude", 0.0))
@@ -539,8 +572,8 @@ func _fetch_live(loc: Dictionary) -> Dictionary:
 	var parsed: Dictionary = GrowWeather.parse_nws_forecast(f_res.get("data", null), str(f_res.get("text", "")), fetched_at)
 	if not bool(parsed.get("ok", false)):
 		return {"ok": false, "error": str(parsed.get("error", "NWS forecast could not be parsed."))}
-	var lat := float(loc.get("latitude", 44.9633))
-	var lon := float(loc.get("longitude", -93.2683))
+	var lat := float(loc.get("latitude", 33.9237))
+	var lon := float(loc.get("longitude", -84.8408))
 	parsed["location_key"] = _loc_key(loc)
 	parsed["forecast_url"] = forecast_url
 	parsed["source_url"] = forecast_url

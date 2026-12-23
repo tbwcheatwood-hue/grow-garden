@@ -4,7 +4,20 @@ const UIKit = preload("res://src/ui/uikit.gd")
 ## Interactive field calculators used by the Library tab (standalone + embedded).
 
 static func make(calculator_id: String) -> Control:
-	match calculator_id:
+	# Alias map: data may use alternate ids.
+	var cid := calculator_id
+	match cid:
+		"cover_crop_seed_rate":
+			cid = "cover_crop_seed"
+		"raised_bed_volume":
+			cid = "raised_bed_soil"
+		"irrigation_runtime", "rainwater_catchment":
+			cid = "irrigation_rainwater"
+		"poultry_space":
+			cid = "poultry_space_feed"
+		_:
+			pass
+	match cid:
 		"raised_bed_soil":
 			return _raised_bed()
 		"compost_cn":
@@ -165,6 +178,9 @@ static func _irrigation() -> Control:
 		var b = float(bed.text) if bed.text.is_valid_float() else 0.0
 		var t = float(target.text) if target.text.is_valid_float() else 0.0
 		var g = float(gph.text) if gph.text.is_valid_float() else 0.0
+		if r < 0 or rn < 0 or b < 0 or t < 0 or g < 0:
+			res.text = "Enter non-negative values."
+			return
 		var captured = r * rn * 0.623
 		var bedgal = b * t * 0.623
 		var minutes = 0.0

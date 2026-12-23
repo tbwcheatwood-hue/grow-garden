@@ -66,6 +66,8 @@ static func validate_bed_layout(project: Dictionary, pack: Dictionary, data: Dic
 	var plantings = data.get("plantings", [])
 	if not (plantings is Array):
 		return {"ok": false, "error": "plantings must be array", "plantings": []}
+	if (plantings as Array).size() > 200:
+		return {"ok": false, "error": "too many plantings (max 200)", "plantings": []}
 	var out: Array = []
 	for p in plantings:
 		if not (p is Dictionary):
@@ -87,6 +89,10 @@ static func validate_bed_layout(project: Dictionary, pack: Dictionary, data: Dic
 		var y_ft := float(p.get("y_ft", 0))
 		var w_ft := float(bed.get("width_m", 1.0)) * 3.28084
 		var d_ft := float(bed.get("depth_m", 1.0)) * 3.28084
+		if w_ft <= 0.0 or d_ft <= 0.0:
+			return {"ok": false, "error": "bed has invalid dimensions", "plantings": []}
+		if is_nan(x_ft) or is_nan(y_ft) or is_inf(x_ft) or is_inf(y_ft):
+			return {"ok": false, "error": "coords must be finite", "plantings": []}
 		if x_ft < 0 or y_ft < 0 or x_ft > w_ft or y_ft > d_ft:
 			return {"ok": false, "error": "coords out of bed bounds", "plantings": []}
 		# date validation
@@ -112,7 +118,21 @@ static func validate_journal_quick_log(project: Dictionary, data: Dictionary) ->
 	if planting_id != "" and GrowSchema.find_instance(project, planting_id).is_empty():
 		planting_id = ""
 	var hw = data.get("harvest_weight_g", null)
+	if hw != null and not (hw is float or hw is int):
+		hw = null
+	if hw != null and (is_nan(float(hw)) or is_inf(float(hw)) or float(hw) < 0.0):
+		hw = null
 	var gp = data.get("germination_pct", null)
+	if gp != null and not (gp is float or gp is int):
+		gp = null
+	if gp != null:
+		var gpv := float(gp)
+		if is_nan(gpv) or is_inf(gpv) or gpv < 0.0 or gpv > 100.0:
+			gp = null
+	var conf := float(data.get("confidence", 0.5))
+	if is_nan(conf) or is_inf(conf):
+		conf = 0.5
+	conf = clampf(conf, 0.0, 1.0)
 	return {"ok": true, "error": "", "normalized": {
 		"category": cat,
 		"bed_id": bed_id,
@@ -121,7 +141,7 @@ static func validate_journal_quick_log(project: Dictionary, data: Dictionary) ->
 		"harvest_weight_g": hw,
 		"germination_pct": gp,
 		"pest_tags": data.get("pest_tags", []) if data.get("pest_tags") is Array else [],
-		"confidence": float(data.get("confidence", 0.5)),
+		"confidence": conf,
 	}}
 
 static func validate_vision_triage(data: Dictionary) -> Dictionary:
@@ -140,5 +160,5 @@ static func validate_vision_triage(data: Dictionary) -> Dictionary:
 		"likely_causes": data.get("likely_causes", []) if data.get("likely_causes") is Array else [],
 		"organic_treatments": data.get("organic_treatments", []) if data.get("organic_treatments") is Array else [],
 		"prevention_tips": data.get("prevention_tips", []) if data.get("prevention_tips") is Array else [],
-		"suggested_worklist_task_or_null": data.get("suggested_worklist_task_or_null", null),
+		"suggested_worklist_task_or_null": (data.get("suggested_worklist_task_or_null", null) if (data.get("suggested_worklist_task_or_null", null) == null or data.get("suggested_worklist_task_or_null", null) is String) else null),
 	}}

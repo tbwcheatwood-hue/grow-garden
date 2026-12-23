@@ -666,6 +666,10 @@ func _build_toolbar() -> Control:
 	print_btn.tooltip_text = "Write a print-ready HTML worklist for the focused week and open it."
 	print_btn.pressed.connect(_print_worklist)
 	bar.add_child(print_btn)
+	var export_btn := UIKit.compact_button("Export…", false, true, 80, 10)
+	export_btn.tooltip_text = "Export ICS, shopping list, bed map (SVG/PNG) and year review to user://exports."
+	export_btn.pressed.connect(_export_all)
+	bar.add_child(export_btn)
 	return bar
 
 func _build_filter_bar() -> Control:
@@ -1179,6 +1183,25 @@ func _print_worklist() -> void:
 	if DisplayServer.get_name() != "headless":
 		OS.shell_open(str(res.get("abs_path", "")))
 
+func _export_all() -> void:
+	var project := Grow.project
+	var pack := Grow.pack
+	var year := int(project.get("planning_year", 2027))
+	var base := "user://exports"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(base))
+	var msgs: Array = []
+	var r1 := GrowExports.export_ics(project, pack, base.path_join("grow-calendar-%d.ics" % year))
+	msgs.append("ICS: " + ("ok" if bool(r1.get("ok", false)) else str(r1.get("message", "fail"))))
+	var r2 := GrowExports.export_shopping_list(project, pack, base.path_join("grow-shopping-%d.md" % year), "md")
+	msgs.append("Shopping: " + ("ok" if bool(r2.get("ok", false)) else str(r2.get("message", "fail"))))
+	var r3 := GrowExports.export_bed_map_svg(project, base.path_join("grow-bedmap-%d.svg" % year))
+	msgs.append("SVG: " + ("ok" if bool(r3.get("ok", false)) else str(r3.get("message", "fail"))))
+	var r4 := await GrowExports.export_bed_map_png(project, base.path_join("grow-bedmap-%d.png" % year))
+	msgs.append("PNG: " + ("ok" if bool(r4.get("ok", false)) else str(r4.get("message", "fail"))))
+	var r5 := GrowExports.export_year_review(project, pack, base.path_join("grow-year-review-%d.md" % year))
+	msgs.append("Year review: " + ("ok" if bool(r5.get("ok", false)) else str(r5.get("message", "fail"))))
+	Grow.show_toast("info", "Exports: " + ", ".join(msgs))
+
 # ---------------------------------------------------------------------------
 # Edit chosen dates overlay
 # ---------------------------------------------------------------------------
@@ -1339,6 +1362,10 @@ class AlmanacCanvas extends Control:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		resized.connect(queue_redraw)
+
+	func _exit_tree() -> void:
+		if resized.is_connected(queue_redraw):
+			resized.disconnect(queue_redraw)
 
 	func configure(new_mode: String, new_year: int, new_anchor: String, new_items: Array, new_obs: Array, moon_on: bool, sel_id: String, today_iso: String) -> void:
 		mode = new_mode

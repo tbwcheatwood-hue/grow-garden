@@ -68,7 +68,19 @@ func _load_prefs() -> void:
 			var parsed = JSON.parse_string(f.get_as_text())
 			if parsed is Dictionary:
 				for k in parsed.keys():
-					prefs[k] = parsed[k]
+					if not prefs.has(k):
+						continue
+					var v = parsed[k]
+					# type validation per known key
+					if k in ["reduce_motion", "traditions"] and not (v is bool):
+						continue
+					if k in ["quality"] and not (v is String):
+						continue
+					if k in ["plan_mode"] and not (v is String):
+						continue
+					if k in ["last_viewpoint", "last_screen", "last_project", "display_units", "theme_id"] and not (v is String):
+						continue
+					prefs[k] = v
 
 func _save_prefs() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
@@ -319,7 +331,7 @@ func _after_history_change(reason: String, label: String) -> void:
 # ---------------------------------------------------------------------------
 
 func set_screen(next_screen: String) -> void:
-	if not ["today", "almanac", "studio", "library", "journal"].has(next_screen):
+	if not ["today", "almanac", "studio", "library", "journal", "worklist"].has(next_screen):
 		return
 	if screen == next_screen:
 		return
@@ -380,11 +392,13 @@ func set_units(next_units: String) -> void:
 	if units == next_units:
 		return
 	units = next_units
-	project["units"] = units
+	commit("Set units", func(p: Dictionary) -> bool:
+		p["units"] = units
+		return true
+	)
 	prefs["display_units"] = units
 	_save_prefs()
 	units_changed.emit(units)
-	project_changed.emit("units")
 
 func set_location(location: Dictionary) -> Dictionary:
 	## Switch the project's city/location. Undoable, marks dirty, notifies Almanac/Weather/UI.

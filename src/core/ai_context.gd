@@ -2,6 +2,8 @@ extends RefCounted
 class_name GrowAIContext
 ## Builds a clamped JSON context snapshot for the AI.
 
+const GrowLibraryDB = preload("res://src/core/library_db.gd")
+
 static func build_snapshot(project: Dictionary, pack: Dictionary, region: Dictionary, weather: Dictionary, worklist_items: Array, journal_entries: Array, cfg: Dictionary, loaded_context_length: int = 0) -> Dictionary:
 	var max_tokens := int(cfg.get("max_context_tokens", 2200))
 	var loaded_ctx := loaded_context_length
@@ -12,8 +14,8 @@ static func build_snapshot(project: Dictionary, pack: Dictionary, region: Dictio
 		var budget := loaded_ctx - reserve
 		if budget < max_tokens:
 			max_tokens = budget
-		if max_tokens < 400:
-			max_tokens = 400
+		if max_tokens < 1:
+			max_tokens = 1
 	var snap := {
 		"location": {
 			"label": str(project.get("location", {}).get("label", "")),
@@ -127,11 +129,10 @@ static func _strip_think(s: String) -> String:
 	return out
 
 static func library_context(query: String, limit: int = 3, max_chars: int = 2400) -> String:
-	var db = load("res://src/core/library_db.gd")
+	var db = GrowLibraryDB
 	if db == null:
 		return ""
-	if db.has_method("search_for_ai_context"):
-		return str(db.search_for_ai_context(query, limit, max_chars))
+	return str(db.search_for_ai_context(query, limit, max_chars))
 	return ""
 
 static func compute_briefing_hash(project: Dictionary, weather_state: Dictionary, worklist_items: Array) -> String:

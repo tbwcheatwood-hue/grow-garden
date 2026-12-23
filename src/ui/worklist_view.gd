@@ -18,6 +18,7 @@ func _ready() -> void:
 	UIKit.full_rect(_root)
 	if not Grow.project_changed.is_connected(_on_changed):
 		Grow.project_changed.connect(_on_changed)
+	if not Grow.worklist_changed.is_connected(_on_changed):
 		Grow.worklist_changed.connect(_on_changed)
 	refresh()
 
@@ -26,7 +27,11 @@ func _on_changed(_r = null) -> void:
 		refresh()
 
 func refresh() -> void:
-	if _root == null or Grow.project.is_empty():
+	if _root == null:
+		return
+	if Grow.project.is_empty():
+		UIKit.clear_children(_root)
+		_root.add_child(UIKit.wrapped_label("No project loaded.", 12, UIKit.C_INK_SOFT, "regular", 300.0))
 		return
 	UIKit.clear_children(_root)
 	var page := UIKit.vbox(10)
